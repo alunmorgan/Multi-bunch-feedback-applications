@@ -15,18 +15,18 @@ p.CaseSensitive = false;
 %% 1. USER CONFIGURATION
 
 % IDs to include in the motion run (default is all 25 IDs)
-% ACTIVE_IDS = { ...
-%     'I03',  'I04',  'J04',  ...
-%     'I06A', 'I06B', 'I07',  'I08',  'I09',  ...
-%     'J09',  'I10A', 'I10B', 'I11',  'I13',  ...
-%     'J13',  'I14',  'I16',  'I18',  'I19',  ...
-%     'I20',  'I21',  'I22',  'I23',  'I24'   ...
-%     };
 ACTIVE_IDS = { ...
-    'I13',  ...
+    'I02',  'I03',  'I04',  'J04',  ...
+    'I06A', 'I06B', 'I07',  'I08',  'I09',  ...
+    'J09',  'I10A', 'I10B', 'I11',  'I13',  ...
     'J13',  'I14',  'I16',  'I18',  'I19',  ...
     'I20',  'I21',  'I22',  'I23',  'I24'   ...
     };
+% ACTIVE_IDS = { ...
+%     'I13',  ...
+%     'J13',  'I14',  'I16',  'I18',  'I19',  ...
+%     'I20',  'I21',  'I22',  'I23',  'I24'   ...
+%     };
 
 % --- GENERAL / MONITORING SETTINGS ---
 % EPICS PVs to monitor at each step (e.g., beam current). Leave {''} if none.
@@ -38,7 +38,7 @@ MONITOR_PVs = {'SR-DI-DCCT-01:SIGNAL';'SR-DI-EMIT-01:VEMIT'; 'SR-DI-EMIT-01:HEMI
     'SR23C-DI-TMBF-01:X:PLL:FILT:PHASE';...
     'SR23C-DI-TMBF-01:Y:PLL:NCO:FREQ_S';'SR23C-DI-TMBF-01:Y:PLL:NCO:FREQ';...
     'SR23C-DI-TMBF-01:Y:PLL:NCO:OFFSET';'SR23C-DI-TMBF-01:Y:PLL:FILT:MAG';...
-    'SR23C-DI-TMBF-01:Y:PLL:FILT:PHASE'}; 
+    'SR23C-DI-TMBF-01:Y:PLL:FILT:PHASE'};
 
 % --- INITIAL STATE OPTION (Pre-movement conditioning) ---
 % Options:
@@ -68,74 +68,76 @@ parse(p, varargin{:});
 %% 2. Parameters settings and lookups for the IDs
 [~, lookups] = ID_parameters;
 
-%% 3. PRE-MOTION INITIALIZATION (ALL 100% OPEN OR 0% CLOSED)
-% if ~strcmpi(p.Results.initial_id_state, 'none')
-%     fprintf('\n>>> [PRE-CONDITIONING] Setting all IDs phases to HORIZONTAL...\n');
-%     % Set any phases to horizontal
-%     phase_PV = lookups.phases_set(ID);
-%     phase_setups = lookups.phases_settings(ID);
-%     lcaPutNoWait(phase_PV, phase_setups(1,:)') % The first entry is horizontal
-% end %if
-switch lower(p.Results.initial_id_state)
-    case 'open'
-        fprintf('\n>>> [PRE-CONDITIONING] Setting all IDs to 100%% (FULLY OPEN / MAX GAP)...\n');
-        for k = 1:numel(p.Results.active_ids)
-            id_k = p.Results.active_ids{k};
-            maxGap = lookups.gaps_max(id_k);
-            gap_pv = lookups.gaps_set(id_k);
-            lcaPutNoWait(gap_pv, maxGap)
-        end %for
-        fprintf('>>> Please check all active IDs are successfully OPENED\n');
-        fprintf('>>> Then press any key to continue\n');
-        pause
-    case 'start'
-        fprintf('\n>>> [PRE-CONDITIONING] Setting all IDs to 100%% (HALF OPEN)...\n');
-        for k = 1:numel(p.Results.active_ids)
-            id_k = p.Results.active_ids{k};
-            startGap = lookups.gaps_max(id_k) / 2;
-            gap_pv = lookups.gaps_set(id_k);
-            lcaPutNoWait(gap_pv, startGap)
-        end %for
-        fprintf('>>> Please check all active IDs are successfully OPENED\n');
-        fprintf('>>> Then press any key to continue\n');
-        pause
-
-    case 'closed'
-        fprintf('\n>>> [PRE-CONDITIONING] Setting all IDs to 0%% (FULLY CLOSED / MIN GAP)...\n');
-        for k = 1:numel(p.Results.active_ids)
-            id_k = p.Results.active_ids{k};
-            minGap = lookups.gaps_min(id_k);
-            gap_pv = lookups.gaps_set(id_k);
-            lcaPutNoWait(gap_pv, minGap)
-            lcaPutNoWait(lookups.gaps_execute(id_k), 1);
-        end %for
-        fprintf('>>> Please check all active IDs are successfully CLOSED\n');
-        fprintf('>>> Then press any key to continue\n');
-        pause
-    case 'user'
-        fprintf('\n>>> [PRE-CONDITIONING] Setting all IDs to 0%% (USER GAP)...\n');
-        for k = 1:numel(p.Results.active_ids)
-            id_k = p.Results.active_ids{k};
-            userGap = lookups.gaps_user(id_k);
-            gap_pv = lookups.gaps_set(id_k);
-            lcaPutNoWait(gap_pv, userGap)
-        end %for
-        fprintf('>>> Please check all active IDs are successfully CLOSED\n');
-        fprintf('>>> Then press any key to continue\n');
-        pause
-    case 'none'
-        fprintf('\n>>> [PRE-CONDITIONING] Skipped (leaving current ID positions intact).\n\n');
-end %switch
+% %% 3. PRE-MOTION INITIALIZATION (ALL 100% OPEN OR 0% CLOSED)
+% % if ~strcmpi(p.Results.initial_id_state, 'none')
+% %     fprintf('\n>>> [PRE-CONDITIONING] Setting all IDs phases to HORIZONTAL...\n');
+% %     % Set any phases to horizontal
+% %     phase_PV = lookups.phases_set(ID);
+% %     phase_setups = lookups.phases_settings(ID);
+% %     lcaPutNoWait(phase_PV, phase_setups(1,:)') % The first entry is horizontal
+% % end %if
+% switch lower(p.Results.initial_id_state)
+%     case 'open'
+%         fprintf('\n>>> [PRE-CONDITIONING] Setting all IDs to 100%% (FULLY OPEN / MAX GAP)...\n');
+%         for k = 1:numel(p.Results.active_ids)
+%             id_k = p.Results.active_ids{k};
+%             maxGap = lookups.gaps_max(id_k);
+%             gap_pv = lookups.gaps_set(id_k);
+%             lcaPutNoWait(gap_pv, maxGap)
+%         end %for
+%         fprintf('>>> Please check all active IDs are successfully OPENED\n');
+%         fprintf('>>> Then press any key to continue\n');
+%         pause
+%     case 'start'
+%         fprintf('\n>>> [PRE-CONDITIONING] Setting all IDs to 100%% (HALF OPEN)...\n');
+%         for k = 1:numel(p.Results.active_ids)
+%             id_k = p.Results.active_ids{k};
+%             startGap = lookups.gaps_max(id_k) / 2;
+%             gap_pv = lookups.gaps_set(id_k);
+%             lcaPutNoWait(gap_pv, startGap)
+%         end %for
+%         fprintf('>>> Please check all active IDs are successfully OPENED\n');
+%         fprintf('>>> Then press any key to continue\n');
+%         pause
+%
+%     case 'closed'
+%         fprintf('\n>>> [PRE-CONDITIONING] Setting all IDs to 0%% (FULLY CLOSED / MIN GAP)...\n');
+%         for k = 1:numel(p.Results.active_ids)
+%             id_k = p.Results.active_ids{k};
+%             minGap = lookups.gaps_min(id_k);
+%             gap_pv = lookups.gaps_set(id_k);
+%             lcaPutNoWait(gap_pv, minGap)
+%             lcaPutNoWait(lookups.gaps_execute(id_k), 1);
+%         end %for
+%         fprintf('>>> Please check all active IDs are successfully CLOSED\n');
+%         fprintf('>>> Then press any key to continue\n');
+%         pause
+%     case 'user'
+%         fprintf('\n>>> [PRE-CONDITIONING] Setting all IDs to 0%% (USER GAP)...\n');
+%         for k = 1:numel(p.Results.active_ids)
+%             id_k = p.Results.active_ids{k};
+%             userGap = lookups.gaps_user(id_k);
+%             gap_pv = lookups.gaps_set(id_k);
+%             lcaPutNoWait(gap_pv, userGap)
+%         end %for
+%         fprintf('>>> Please check all active IDs are successfully CLOSED\n');
+%         fprintf('>>> Then press any key to continue\n');
+%         pause
+%     case 'none'
+%         fprintf('\n>>> [PRE-CONDITIONING] Skipped (leaving current ID positions intact).\n\n');
+% end %switch
 
 if strcmpi(p.Results.scan_mode, 'sequential')
     %% 4. PATTERN 1: SEQUENTIAL STEP-WISE SCAN (ONE BY ONE)
     fprintf('\n>>> MODE 1 (SEQUENTIAL SCAN).\n');
     %     Determine percentage profile
     if strcmpi(p.Results.initial_id_state, 'open') ||...
-        strcmpi(p.Results.initial_id_state, 'user') ||...
-        strcmpi(p.Results.initial_id_state, 'start')
+            strcmpi(p.Results.initial_id_state, 'start')
         % Start open (100%), close in 20% steps to 0%, then open back to 100%
         pct_steps = [0.80, 0.60, 0.40, 0.20, 0.00, 0.20, 0.40, 0.60, 0.80, 1.00];
+    elseif strcmpi(p.Results.initial_id_state, 'user')
+        % Start open (100%), close in 20% steps to 0%, then open back to 100%
+        pct_steps = [0.20, 0.35, 0.50, 0.35, 0.20, 0.10, 0.05, 0.20];
     else
         % Start closed (0%), open in 20% steps to 100%, then close back to 0%
         pct_steps = [0.20, 0.40, 0.60, 0.80, 1.00, 0.80, 0.60, 0.40, 0.20, 0.00];
@@ -148,10 +150,15 @@ if strcmpi(p.Results.scan_mode, 'sequential')
         minGap = lookups.gaps_min(currID);
         maxGap = lookups.gaps_max(currID);
         gapRange = maxGap - minGap;
+        userGap = lookups.gaps_user(currID);
 
         % Convert percentage trajectory to physical gap values (mm)
         % Formula: Gap = MinGap + Percentage * (MaxGap - MinGap)
         targetGaps = minGap + pct_steps .* gapRange;
+        if strcmpi(p.Results.initial_id_state, 'user')
+            targetGaps(end+1) = userGap;
+        end
+
 
         fprintf('\n--- Moving ID: %s (%d/%d) ---\n', currID, k, numel(p.Results.active_ids));
         fprintf('    Min Gap: %.3f mm | Max Gap: %.3f mm\n', minGap, maxGap);
