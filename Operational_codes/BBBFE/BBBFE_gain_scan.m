@@ -1,4 +1,4 @@
-function BBBFE_gain_scan(mbf_ax, varargin)
+function BBBFE_gain_scan(mbf_ax, single_bunch_location, varargin)
 % Scans one of the individual axis gains in the
 % bunch by bunch frontend and records the strength of the ADC signal.
 % Restores the original value after the scan.

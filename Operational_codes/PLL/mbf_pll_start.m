@@ -18,8 +18,8 @@ axis_string = {'x', 'y', 's'};
 addRequired(p, 'mbf_axis', @(x) any(validatestring(x, axis_string)));
 addParameter(p, 'pllbunches', 400, @(x) isnumeric(x));
 addParameter(p, 'guardbunches', 2, @(x) isnumeric(x) && isscalar(x));
-addParameter(p, 'pll_nco_gain', -30, @(x) isnumeric(x) && isscalar(x));
-addParameter(p, 'target_phase', 180, @(x) isnumeric(x) && isscalar(x));
+addParameter(p, 'pll_nco_gain', -10, @(x) isnumeric(x) && isscalar(x));
+addParameter(p, 'target_phase', 60, @(x) isnumeric(x) && isscalar(x));
 
 parse(p, mbf_axis, varargin{:});
 

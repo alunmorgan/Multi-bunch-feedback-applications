@@ -6,10 +6,10 @@ function pll_initialisation(mbf_axis, varargin)
 
 default_pll_ki = 1000; %safe also for for low charge, sharp resonance 
 default_pll_kp = 0;
-default_pll_min_magnitude = 0;
-default_pll_locking_max_offset = 0.003;
-default_pll_tracking_max_offset = 0.02;
-default_pll_nco_gain = -30; % in dB
+default_pll_min_magnitude = 0.00006;
+default_pll_locking_max_offset = 0.03;
+default_pll_tracking_max_offset = 0.2;
+default_pll_nco_gain = -20; % in dB
 default_tune_override = NaN;
 default_pll_target_phase = 160;
 % For LMBF

@@ -278,7 +278,7 @@ def update_index(data: dict, root_string: str, save_name: str) -> None:
         fw.writerows([save_name, timestamp])
 
 
-def mbf_make_index(application_type: str, ax: str | None):
+def make_index(application_type: str, ax: str | None):
     """Writes index files to speed up archive retrival def s:
     Args:
           application_type: either 'Growdamp', 'Bunch_motion', 'Modescan',
@@ -309,21 +309,21 @@ def mbf_make_index(application_type: str, ax: str | None):
 def update_all_indexes():
     """updates all indexes in the data archive
     useful if something is corrupted."""
-    mbf_make_index("LO_scan")
-    mbf_make_index("clock_phase_scan")
-    mbf_make_index("system_phase_scan")
-    mbf_make_index("Bunch_motion")
-    mbf_make_index("Spectrum", "x")
-    mbf_make_index("Spectrum", "y")
-    mbf_make_index("Spectrum", "s")
-    mbf_make_index("Growdamp", "x")
-    mbf_make_index("Growdamp", "y")
-    mbf_make_index("Growdamp", "s")
-    mbf_make_index("fll_phase_scan", "x")
-    mbf_make_index("fll_phase_scan", "y")
-    mbf_make_index("Modescan", "x")
-    mbf_make_index("Modescan", "y")
-    mbf_make_index("Modescan", "s")
-    mbf_make_index("tunescan", "x")
-    mbf_make_index("tunescan", "y")
-    mbf_make_index("tunescan", "s")
+    make_index("LO_scan")
+    make_index("clock_phase_scan")
+    make_index("system_phase_scan")
+    make_index("Bunch_motion")
+    make_index("Spectrum", "x")
+    make_index("Spectrum", "y")
+    make_index("Spectrum", "s")
+    make_index("Growdamp", "x")
+    make_index("Growdamp", "y")
+    make_index("Growdamp", "s")
+    make_index("fll_phase_scan", "x")
+    make_index("fll_phase_scan", "y")
+    make_index("Modescan", "x")
+    make_index("Modescan", "y")
+    make_index("Modescan", "s")
+    make_index("tunescan", "x")
+    make_index("tunescan", "y")
+    make_index("tunescan", "s")
