@@ -1,0 +1,6 @@
+.venv
+.mypy_cache
+*.egg-info
+.coverage
+.pytest_cache
+__pycache__

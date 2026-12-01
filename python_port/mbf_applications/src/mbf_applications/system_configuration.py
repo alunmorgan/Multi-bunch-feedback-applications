@@ -1,7 +1,8 @@
 import datetime
 
 import numpy as np
-from common import get_all_tunes, get_variable
+
+from mbf_applications.common import get_all_tunes, get_variable
 
 
 def machine_environment():
