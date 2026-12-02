@@ -1,12 +1,16 @@
 import datetime
 
 import numpy as np
-from mbf_applications.common import (
+
+from mbf_applications.helper_functions import (
+    cat_multi_dim,
     construct_datestamped_filename,
     generate_sweep,
     hannwin,
     movmean,
+    pad_multi_dim,
     reconfigure_to_lists,
+    sort_to_frequency_scale,
 )
 
 
@@ -138,8 +142,28 @@ def test_generate_sweep_works_for_negative_sweep():
     assert output == [22, 19, 16, 13, 14, 17, 20, 22]
 
 
+def test_pad_multi_dim():
+    padded_data = pad_multi_dim(data=np.array([[22, 33], [33, 44]]), new_size=[0, 3])
+    assert type(padded_data) is np.ndarray
+    assert padded_data.shape[0] == 2
+    assert padded_data.shape[1] == 3
+
+
 def test_cat_multi_dim():
-    pass
+    output = cat_multi_dim(
+        cat_dim=1,
+        original_data=np.array([[22, 33], [33, 44]]),
+        new_data=np.array([[55, 66, 77], [88, 99, 1010], [1111, 1212, 1313]]),
+    )
+    assert type(output) is np.ndarray
+    assert np.all(
+        output
+        == [
+            [22, 33, 55, 66, 77],
+            [33, 44, 88, 99, 1010],
+            [0, 0, 1111, 1212, 1313],
+        ]
+    )
 
 
 def test_construct_datestamped_filename():
@@ -149,5 +173,22 @@ def test_construct_datestamped_filename():
     assert output == "TEST_22_11_7777_11-44-55"
 
 
-def test_mode_to_frequency():
-    pass
+def test_sort_to_frequency_scale():
+    xdata, data_out = sort_to_frequency_scale(
+        RF=555e6, harmonic_number=10, tune=0.22, data=list(range(10))
+    )
+    assert type(xdata) is list
+    assert type(data_out) is list
+    assert xdata == [
+        12210000.0,
+        43289999.99999994,
+        67710000.0,
+        98789999.99999994,
+        123210000.00000001,
+        154290000.0,
+        178710000.0,
+        209790000.0,
+        234210000.0,
+        265290000.0,
+    ]
+    assert data_out == [0, 9, 1, 8, 2, 7, 3, 6, 4, 5]

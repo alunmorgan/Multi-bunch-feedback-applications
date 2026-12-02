@@ -66,38 +66,47 @@ def generate_sweep(sweep_start: float, sweep_end: float, sweep_step: float) -> l
     return sweep_vals
 
 
+def pad_multi_dim(data: np.array, new_size: list[int]):
+    """pads an array with NaN."""
+    padding = {}
+    for i in range(len(new_size)):
+        temp_pad = new_size[i] - data.shape[i]
+        if temp_pad >= 0:
+            padding[i] = (0, temp_pad)
+
+    padded_data = np.pad(
+        data,
+        padding,
+        mode="constant",
+        constant_values=0,  # FIXME the original code set these to NaN.
+    )
+    return padded_data
+
+
 def cat_multi_dim(
     cat_dim: int, original_data: np.ndarray, new_data: np.ndarray
 ) -> np.ndarray:
     """concatinates multi-dimensional data in the cat_dim dimension,
-    pads the other dimensions as necessary.
-    will return the combined matrix.
+    pads additional dimensions as neccessary.
+    Returns the combined matrix.
 
     example: combined_data = cat_multi_dim(cat_dim,original_data, new_data)
     """
-    ## Padding the arrays to make them the same size in all dimensions
+    # Padding the arrays to make them the same size in all dimensions except
+    # the concatinating one
     original_data_size = original_data.shape
     new_data_size = new_data.shape
-    # find max in each dimension
-    max_size = np.max(np.array([original_data_size, new_data_size]), axis=0)
-    padding_original = max_size - original_data_size
-    padding_new = max_size - new_data_size
+    max_sizes = [
+        max(original_data_size[item], new_data_size[item])
+        for item in range(len(original_data_size))
+    ]
     # do not pad in cat_dim
-    padding_original[cat_dim] = 0
-    padding_new[cat_dim] = 0
-
-    padded_original = np.pad(
-        original_data,
-        ((0, padding_original[0]), (0, padding_original[1]), (0, padding_original[2])),
-        constant_values=np.nan,
-    )
-    padded_new = np.pad(
-        original_data,
-        ((0, padding_new[0]), (0, padding_new[1]), (0, padding_new[2])),
-        constant_values=np.nan,
-    )
+    max_sizes[cat_dim] = 0
+    padded_original = pad_multi_dim(original_data, max_sizes)
+    padded_new = pad_multi_dim(new_data, max_sizes)
 
     combined_data = np.concatenate((padded_original, padded_new), axis=cat_dim)
+    print(combined_data)
     return combined_data
 
 
@@ -113,13 +122,26 @@ def construct_datestamped_filename(name_str: str, c: datetime.datetime) -> str:
     return filename
 
 
-def mode_to_frequency(RF, harmonic_number, tune, data):
-    """converts a mode scan into the equivalent frequencies."""
-    x_data_p1 = (RF / harmonic_number) * (range(harmonic_number / 2) + tune)
-    x_data_p2 = RF - (RF / harmonic_number) * (
-        range((harmonic_number / 2), (harmonic_number)) + tune
+def sort_to_frequency_scale(
+    RF: float, harmonic_number: int, tune: float, data: list[float]
+):
+    """converts a mode scan into the equivalent scan with frequencies."""
+    x_data: list[float] = [
+        RF / harmonic_number * (item + tune) for item in range(int(harmonic_number / 2))
+    ]
+
+    x_data.extend(
+        [
+            RF - (RF / harmonic_number) * (item + tune)
+            for item in range((int(harmonic_number / 2)), (harmonic_number))
+        ]
     )
-    x_data = np.cat(2, x_data_p1, x_data_p2)
-    x_data, ind = np.sort(x_data)
-    data = data[ind]
-    return x_data, data
+
+    ind = np.argsort(x_data).tolist()
+    print(ind)
+
+    x_data_out = [x_data[i] for i in ind]
+    data_out = [data[i] for i in ind]
+    print(x_data_out)
+    print(data_out)
+    return x_data_out, data_out

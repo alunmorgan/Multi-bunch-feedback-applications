@@ -33,6 +33,7 @@ def setup_sequencer_stage_data(
     data["blanking"] = blanking
     data["windowing"] = windowing
     data["holdoff"] = holdoff
+    data["tune_pll"] = tune_pll
     return data
 
 
