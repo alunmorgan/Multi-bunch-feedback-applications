@@ -47,6 +47,24 @@ def save_graphs(root_string: str, metadata: dict, graph_handles=()):
             )
 
 
+def plot_1d_data(plot_data: dict, y_type: str = "linear"):
+    if y_type == "linear":
+        for ind in range(len(plot_data["xdata"])):
+            plt.plot(plot_data["xdata"][ind], plot_data["ydata"][ind])
+    elif y_type == "log":
+        for ind in range(len(plot_data["xdata"])):
+            plt.semilogy(plot_data["xdata"][ind], plot_data["ydata"][ind])
+
+    plt.xlim(plot_data["xlims"][0], plot_data["xlims"][1])
+    plt.title(plot_data["title"])
+    plt.xlabel(plot_data["xlabel"])
+    plt.ylabel(plot_data["ylabel"])
+
+
+def plot_2d_data():
+    pass
+
+
 def populate_graph(input_data, years_input, times, x_plt_axis):
     if not input_data:
         return
@@ -124,25 +142,23 @@ def plotting_growdamp(data: dict, metadata: dict, plot_mode: str = "pos"):
     #
     # Example: growdamp_plot_summary(poly_data, frequency_shifts, 'passive')
     """
-    # Getting the desired system setup parameters['']
+    # Getting the desired system setup parameters.
     stages = data.keys()
     harmonic_number = len(data[stages[1]]["damping_rate"])
     ## Adjust the horizontal axis setup
     if plot_mode.lower() == "pos":
         x_plt_axis = range(harmonic_number)
-        labelX = "Mode"
         for nse in range(len(stages)):
             data["modes"][stages[nse]] = data[stages[nse]]
 
     elif plot_mode.lower() == "neg":
         x_plt_axis = range(harmonic_number) - harmonic_number / 2
-        labelX = "Mode"
         for nse in range(1, len(stages)):
             data["modes"][stages[nse]] = np.fft.circshift(
                 data[stages[nse]], -harmonic_number / 2, 1
             )
 
-    ## Calculate the relative frequency shifts between stages['']
+    ## Calculate the relative frequency shifts between stages.
     ck = 1
     freq_diff_names = []
     freq_diffs = np.array(ndmin=2)
@@ -175,13 +191,214 @@ def plotting_growdamp(data: dict, metadata: dict, plot_mode: str = "pos"):
             )
 
     x_plt_axis_f = x_plt_axis_f * 1e-6
-    labelX_f = "Frequency (MHz)"
+
+    # assembling the p[lotting data.
+    plot_damping_error_modes = {}
+    plot_damping_error_modes["title"] = "Error"
+    plot_damping_error_modes["xlabel"] = "Mode"
+    plot_damping_error_modes["ylabel"] = "Error"
+    plot_damping_error_modes["xlim"] = [x_plt_axis[0], x_plt_axis[-1]]
+    plot_damping_error_modes["xdata"] = []
+    plot_damping_error_modes["ydata"] = []
+    plot_damping_error_modes["data_name"] = []
+    for ns in range(len(stages)):
+        if "growth" not in stages[ns]:
+            plot_damping_error_modes["xdata"].append(x_plt_axis)
+            plot_damping_error_modes["ydata"].append(data["modes"][stages[ns]]["error"])
+            plot_damping_error_modes["data_name"].append(stages[ns])
+
+    plot_damping_modes = {}
+    plot_damping_modes["title"] = "Damping Rates"
+    plot_damping_modes["xlabel"] = "Mode"
+    plot_damping_modes["ylabel"] = "Damping rates (1/turns)"
+    plot_damping_modes["xlim"] = [x_plt_axis[0], x_plt_axis[-1]]
+    plot_damping_modes["xdata"] = []
+    plot_damping_modes["ydata"] = []
+    plot_damping_modes["data_name"] = []
+    for ns in range(len(stages)):
+        if "growth" not in stages[ns]:
+            plot_damping_modes["xdata"].append(x_plt_axis)
+            plot_damping_modes["ydata"].append(
+                data["modes"][stages[ns]]["damping_rate"]
+            )
+            plot_damping_modes["data_name"].append(stages[ns])
+
+    plot_damping_fshift_modes = {}
+    plot_damping_fshift_modes["title"] = "Damping Rates"
+    plot_damping_fshift_modes["xlabel"] = "Mode"
+    plot_damping_fshift_modes["ylabel"] = "Difference from excitation tune"
+    plot_damping_fshift_modes["xlim"] = [x_plt_axis[0], x_plt_axis[-1]]
+    plot_damping_fshift_modes["xdata"] = []
+    plot_damping_fshift_modes["ydata"] = []
+    plot_damping_fshift_modes["data_name"] = []
+    for ns in range(len(stages)):
+        if "growth" not in stages[ns]:
+            plot_damping_fshift_modes["xdata"].append(x_plt_axis)
+            plot_damping_fshift_modes["ydata"].append(
+                data["modes"][stages[ns]]["frequency_shift"]
+            )
+            plot_damping_fshift_modes["data_name"].append(stages[ns])
+
+    plot_growth_error_modes = {}
+    plot_growth_error_modes["title"] = "Error"
+    plot_growth_error_modes["xlabel"] = "Mode"
+    plot_growth_error_modes["ylabel"] = "Error"
+    plot_growth_error_modes["xlim"] = [x_plt_axis[0], x_plt_axis[-1]]
+    plot_growth_error_modes["xdata"] = []
+    plot_growth_error_modes["ydata"] = []
+    plot_growth_error_modes["data_name"] = []
+    for ns in range(len(stages)):
+        if "growth" not in stages[ns]:
+            plot_growth_error_modes["xdata"].append(x_plt_axis)
+            plot_growth_error_modes["ydata"].append(data["modes"][stages[ns]]["error"])
+            plot_growth_error_modes["data_name"].append(stages[ns])
+
+    plot_growth_modes = {}
+    plot_growth_modes["title"] = "Growth_rates"
+    plot_growth_modes["xlabel"] = "Mode"
+    plot_growth_modes["ylabel"] = "Growth rates (1/turns)"
+    plot_growth_modes["xlim"] = [x_plt_axis[0], x_plt_axis[-1]]
+    plot_growth_modes["xdata"] = []
+    plot_growth_modes["ydata"] = []
+    plot_growth_modes["data_name"] = []
+    for ns in range(len(stages)):
+        if "growth" not in stages[ns]:
+            plot_growth_modes["xdata"].append(x_plt_axis)
+            plot_growth_modes["ydata"].append(data["modes"][stages[ns]]["damping_rate"])
+            plot_growth_modes["data_name"].append(stages[ns])
+
+    plot_growth_fshift_modes = {}
+    plot_growth_fshift_modes["title"] = "Frequency shifts"
+    plot_growth_fshift_modes["xlabel"] = "Mode"
+    plot_growth_fshift_modes["ylabel"] = "Difference from excitation tune"
+    plot_growth_fshift_modes["xlim"] = [x_plt_axis[0], x_plt_axis[-1]]
+    plot_growth_fshift_modes["xdata"] = []
+    plot_growth_fshift_modes["ydata"] = []
+    plot_growth_fshift_modes["data_name"] = []
+    for ns in range(len(stages)):
+        if "growth" not in stages[ns]:
+            plot_growth_fshift_modes["xdata"].append(x_plt_axis)
+            plot_growth_fshift_modes["ydata"].append(
+                data["modes"][stages[ns]]["frequency_shift"]
+            )
+            plot_growth_fshift_modes["data_name"].append(stages[ns])
+
+    plot_damping_error_f = {}
+    plot_damping_error_f["title"] = "Error"
+    plot_damping_error_f["xlabel"] = "Frequency (MHz)"
+    plot_damping_error_f["ylabel"] = "Error"
+    plot_damping_error_f["xlim"] = [x_plt_axis_f[0], x_plt_axis_f[-1]]
+    plot_damping_error_f["xdata"] = []
+    plot_damping_error_f["ydata"] = []
+    plot_damping_error_f["data_name"] = []
+    for ns in range(len(stages)):
+        if "growth" not in stages[ns]:
+            plot_damping_error_f["xdata"].append(x_plt_axis_f)
+            plot_damping_error_f["ydata"].append(data["f"][stages[ns]]["error"])
+            plot_damping_error_f["data_name"].append(stages[ns])
+
+    plot_damping_f = {}
+    plot_damping_f["title"] = "Damping Rates"
+    plot_damping_f["xlabel"] = "Frequency (MHz)"
+    plot_damping_f["ylabel"] = "Damping rates (1/turns)"
+    plot_damping_f["xlim"] = [x_plt_axis_f[0], x_plt_axis_f[-1]]
+    plot_damping_f["xdata"] = []
+    plot_damping_f["ydata"] = []
+    plot_damping_f["data_name"] = []
+    for ns in range(len(stages)):
+        if "growth" not in stages[ns]:
+            plot_damping_f["xdata"].append(x_plt_axis_f)
+            plot_damping_f["ydata"].append(data["f"][stages[ns]]["damping_rate"])
+            plot_damping_f["data_name"].append(stages[ns])
+
+    plot_damping_fshift_f = {}
+    plot_damping_fshift_f["title"] = "Damping Rates"
+    plot_damping_fshift_f["xlabel"] = "Frequency (MHz)"
+    plot_damping_fshift_f["ylabel"] = "Difference from excitation tune"
+    plot_damping_fshift_f["xlim"] = [x_plt_axis_f[0], x_plt_axis_f[-1]]
+    plot_damping_fshift_f["xdata"] = []
+    plot_damping_fshift_f["ydata"] = []
+    plot_damping_fshift_f["data_name"] = []
+    for ns in range(len(stages)):
+        if "growth" not in stages[ns]:
+            plot_damping_fshift_f["xdata"].append(x_plt_axis_f)
+            plot_damping_fshift_f["ydata"].append(
+                data["f"][stages[ns]]["frequency_shift"]
+            )
+            plot_damping_fshift_f["data_name"].append(stages[ns])
+
+    plot_growth_error_f = {}
+    plot_growth_error_f["title"] = "Error"
+    plot_growth_error_f["xlabel"] = "Frequency (MHz)"
+    plot_growth_error_f["ylabel"] = "Error"
+    plot_growth_error_f["xlim"] = [x_plt_axis_f[0], x_plt_axis_f[-1]]
+    plot_growth_error_f["xdata"] = []
+    plot_growth_error_f["ydata"] = []
+    plot_growth_error_f["data_name"] = []
+    for ns in range(len(stages)):
+        if "growth" not in stages[ns]:
+            plot_growth_error_f["xdata"].append(x_plt_axis_f)
+            plot_growth_error_f["ydata"].append(data["f"][stages[ns]]["error"])
+            plot_growth_error_f["data_name"].append(stages[ns])
+
+    plot_growth_f = {}
+    plot_growth_f["title"] = "Growth_rates"
+    plot_growth_f["xlabel"] = "Frequency (MHz)"
+    plot_growth_f["ylabel"] = "Growth rates (1/turns)"
+    plot_growth_f["xlim"] = [x_plt_axis_f[0], x_plt_axis_f[-1]]
+    plot_growth_f["xdata"] = []
+    plot_growth_f["ydata"] = []
+    plot_growth_f["data_name"] = []
+    for ns in range(len(stages)):
+        if "growth" not in stages[ns]:
+            plot_growth_f["xdata"].append(x_plt_axis_f)
+            plot_growth_f["ydata"].append(data["f"][stages[ns]]["damping_rate"])
+            plot_growth_f["data_name"].append(stages[ns])
+
+    plot_growth_fshift_f = {}
+    plot_growth_fshift_f["title"] = "Frequency shifts"
+    plot_growth_fshift_f["xlabel"] = "Frequency (MHz)"
+    plot_growth_fshift_f["ylabel"] = "Difference from excitation tune"
+    plot_growth_fshift_f["xlim"] = [x_plt_axis_f[0], x_plt_axis_f[-1]]
+    plot_growth_fshift_f["xdata"] = []
+    plot_growth_fshift_f["ydata"] = []
+    plot_growth_fshift_f["data_name"] = []
+    for ns in range(len(stages)):
+        if "growth" not in stages[ns]:
+            plot_growth_fshift_f["xdata"].append(x_plt_axis_f)
+            plot_growth_fshift_f["ydata"].append(
+                data["f"][stages[ns]]["frequency_shift"]
+            )
+            plot_growth_fshift_f["data_name"].append(stages[ns])
+
     ## Plotting
-    fig, _1 = plt.subplot_mosaic(
-        [["upper left", "upper right"], ["lower left", "lower right"]],
-        figsize=(5.5, 3.5),
-        layout="constrained",
-    )
+
+    plt.figure()
+    plt.subplot(3, 4, 1)
+    plot_1d_data(plot_damping_modes)
+    plt.subplot(3, 4, 2)
+    plot_1d_data(plot_damping_error_modes)
+    plt.subplot(3, 4, 3)
+    plot_1d_data(plot_damping_fshift_modes)
+    plt.subplot(3, 4, 4)
+    plot_1d_data(plot_growth_modes)
+    plt.subplot(3, 4, 5)
+    plot_1d_data(plot_growth_error_modes)
+    plt.subplot(3, 4, 6)
+    plot_1d_data(plot_growth_fshift_modes)
+    plt.subplot(3, 4, 7)
+    plot_1d_data(plot_damping_f)
+    plt.subplot(3, 4, 8)
+    plot_1d_data(plot_damping_error_f)
+    plt.subplot(3, 4, 9)
+    plot_1d_data(plot_damping_fshift_f)
+    plt.subplot(3, 4, 10)
+    plot_1d_data(plot_growth_f)
+    plt.subplot(3, 4, 11)
+    plot_1d_data(plot_growth_error_f)
+    plt.subplot(3, 4, 12)
+    plot_1d_data(plot_growth_fshift_f)
+
     mplt.annotation(
         "textbox",
         [
@@ -213,137 +430,84 @@ def plotting_growdamp(data: dict, metadata: dict, plot_mode: str = "pos"):
         "FitBoxToText",
         "on",
     )
-    # plt.xlabel(t, labelX)
-    for ns in range(len(stages)):
-        if "growth" not in stages[ns]:
-            plt.plot(
-                x_plt_axis,
-                data["modes"][stages[ns]]["error"],
-                "DisplayName",
-                stages[ns],
-            )
-
-    fig.ylabel("Error")
-    fig.xlim([x_plt_axis(1), x_plt_axis[-1]])
-    for ns in range(len(stages)):
-        if "growth" not in stages[ns]:
-            plt.plot(
-                x_plt_axis,
-                data["modes"][stages[ns]]["damping_rate"],
-                "DisplayName",
-                stages[ns],
-            )
-
-    plt.ylabel("Damping rates (1/turns)")
-    plt.xlim([x_plt_axis(1), x_plt_axis[-1]])
-    for ns in range(len(stages)):
-        if "growth" not in stages[ns]:
-            plt.plot(
-                x_plt_axis,
-                data["modes"][stages[ns]]["frequency_shift"],
-                "DisplayName",
-                stages[ns],
-            )
-
-    plt.xlim([x_plt_axis(1), x_plt_axis[-1]])
-    plt.ylabel("Difference from excitation tune")
-    plt.xlim([x_plt_axis(1), x_plt_axis[-1]])
-    plt.xlabel(labelX)
-    for ns in range(len(stages)):
-        if "growth" in stages[ns]:
-            plt.plot(
-                x_plt_axis,
-                data["modes"][stages[ns]]["error"],
-                "DisplayName",
-                stages[ns],
-            )
-
-    plt.ylabel("Error")
-    plt.xlim([x_plt_axis(1), x_plt_axis[-1]])
-    for ns in range(1, len(stages)):
-        if "growth" in stages[ns]:
-            plt.plot(
-                x_plt_axis,
-                data["modes"][stages[ns]]["damping_rate"],
-                "DisplayName",
-                stages[ns],
-            )
-
-    plt.ylabel("Growth rates (1/turns)")
-    plt.xlim([x_plt_axis(1), x_plt_axis[-1]])
-    for ns in range(1, len(stages)):
-        if "growth" in stages[ns]:
-            plt.plot(
-                x_plt_axis,
-                data["modes"][stages[ns]]["frequency_shift"],
-                "DisplayName",
-                stages[ns],
-            )
-
-    plt.xlim([x_plt_axis(1), x_plt_axis[-1]])
-    plt.ylabel("Difference from excitation tune")
-    plt.xlim([x_plt_axis(1), x_plt_axis[-1]])
-    plt.xlabel(labelX)
-    for ns in range(1, len(stages)):
-        if "growth" not in stages[ns]:
-            plt.plot(
-                x_plt_axis_f, data["f"][stages[ns]]["error"], "DisplayName", stages[ns]
-            )
-
-    plt.ylabel("Error")
-    plt.xlim([x_plt_axis_f(1), x_plt_axis_f[-1]])
-    for ns in range(1, len(stages)):
-        if "growth" not in stages[ns]:
-            plt.plot(
-                x_plt_axis_f,
-                data["f"][stages[ns]]["damping_rate"],
-                "DisplayName",
-                stages[ns],
-            )
-
-    plt.ylabel("Damping rates (1/turns)")
-    plt.xlim([x_plt_axis_f(1), x_plt_axis_f[-1]])
-    for ns in range(1, len(stages)):
-        if "growth" not in stages[ns]:
-            plt.plot(
-                x_plt_axis_f,
-                data["f"][stages[ns]]["frequency_shift"],
-                "DisplayName",
-                stages[ns],
-            )
-
-    plt.ylabel("Difference from excitation tune")
-    plt.xlim([x_plt_axis_f(1), x_plt_axis_f[-1]])
-    plt.xlabel(labelX_f)
+    plt.show()
 
 
 def plotting_modescan(data_magnitude, data_phase, modescan: dict):
-    """Plots the effectiveness of correction across all modes['']
+    """Plots the effectiveness of correction across all modes.
 
     Args:
-          data_magnitude(vector of floats): averaged signal magnitude over modes['']
-          data_phase(vector of floats): averaged signal phase over modes['']
+          data_magnitude(vector of floats): averaged signal magnitude over modes.
+          data_phase(vector of floats): averaged signal phase over modes.
           modescan(structure): captured data
 
     Example: modescan_plotting(data_magnitude, data_phase, modescan)
     """
-    # FIXME
-    fig, _1 = plt.subplot_mosaic(
-        [["upper left", "upper right"], ["lower left", "lower right"]],
-        figsize=(5.5, 3.5),
-        layout="constrained",
+
+    [_1, data_f_magnitude] = mode_to_frequency(
+        modescan["RF"],
+        modescan["harmonic_number"],
+        modescan["tunes"][""]([modescan["ax_label"], "_tune"])["tune"],
+        data_magnitude,
     )
+    [x_plt_axis_f, data_f_phase] = mode_to_frequency(
+        modescan["RF"],
+        modescan["harmonic_number"],
+        modescan["tunes"][""]([modescan["ax_label"], "_tune"])["tune"],
+        data_phase,
+    )
+    x_plt_axis_f = x_plt_axis_f * 1e-6
+
+    x_plt_axis = range(modescan["harmonic_number"])
+
+    plot_modescan_amplitude_modes = {}
+    plot_modescan_amplitude_modes["title"] = "Amplitude"
+    plot_modescan_amplitude_modes["xlabel"] = "Modes"
+    plot_modescan_amplitude_modes["ylabel"] = ""
+    plot_modescan_amplitude_modes["xlim"] = [x_plt_axis[0], x_plt_axis[-1]]
+    plot_modescan_amplitude_modes["xdata"] = [x_plt_axis]
+    plot_modescan_amplitude_modes["ydata"] = [data_magnitude]
+    plot_modescan_amplitude_modes["data_name"] = []
+
+    plot_modescan_phase_modes = {}
+    plot_modescan_phase_modes["title"] = "Phase (deg)"
+    plot_modescan_phase_modes["xlabel"] = "Modes"
+    plot_modescan_phase_modes["ylabel"] = ""
+    plot_modescan_phase_modes["xlim"] = [x_plt_axis[0], x_plt_axis[-1]]
+    plot_modescan_phase_modes["xdata"] = [x_plt_axis]
+    plot_modescan_phase_modes["ydata"] = [data_phase]
+    plot_modescan_phase_modes["data_name"] = []
+
+    plot_modescan_amplitude_f = {}
+    plot_modescan_amplitude_f["title"] = "Amplitude"
+    plot_modescan_amplitude_f["xlabel"] = "Frequency (MHz)"
+    plot_modescan_amplitude_f["ylabel"] = ""
+    plot_modescan_amplitude_f["xlim"] = [x_plt_axis_f[0], x_plt_axis_f[-1]]
+    plot_modescan_amplitude_f["xdata"] = [x_plt_axis_f]
+    plot_modescan_amplitude_f["ydata"] = [data_f_magnitude]
+    plot_modescan_amplitude_f["data_name"] = []
+
+    plot_modescan_phase_f = {}
+    plot_modescan_phase_f["title"] = "Phase (deg)"
+    plot_modescan_phase_f["xlabel"] = "Frequency (MHz)"
+    plot_modescan_phase_f["ylabel"] = ""
+    plot_modescan_phase_f["xlim"] = [x_plt_axis_f[0], x_plt_axis_f[-1]]
+    plot_modescan_phase_f["xdata"] = [x_plt_axis_f]
+    plot_modescan_phase_f["ydata"] = [data_f_phase]
+    plot_modescan_phase_f["data_name"] = []
+
+    # FIXME
+    fig = plt.figure()
     fig.suptitle(
         f"MBF modescan results {modescan['ax_label']} axis "
         f"{modescan['time'].strftime('%d_%m_%y-%H-%M-%S')}"
         f"Current: {(round(modescan['current']))} mA",
     )
-    plt.plot(data_magnitude[1 : modescan["harmonic_number"]])
-    plt.xlim([1, modescan["harmonic_number"]])
-    fig.title("Amplitude")
-    plt.xlabel("Modes")
 
-    plt.plot(data_phase(), "DisplayName", "data", "LineWidth", 2)
+    plt.subplot(2, 2, 1)
+    plot_1d_data(plot_modescan_amplitude_modes)
+    plt.subplot(2, 2, 2)
+    plot_1d_data(plot_modescan_phase_modes)
 
     plt.plot(
         range(modescan["harmonic_number"]),
@@ -363,36 +527,18 @@ def plotting_modescan(data_magnitude, data_phase, modescan: dict):
         "HandleVisibility",
         "off",
     )
-    plt.title("Phase (deg)")
-    plt.xlim([1, modescan["harmonic_number"]])
-    plt.legend("Location", "northoutside")
-    plt.xlabel("Modes")
-    [_1, data_mag] = mode_to_frequency(
-        modescan["RF"],
-        modescan["harmonic_number"],
-        modescan["tunes"][""]([modescan["ax_label"], "_tune"])["tune"],
-        data_magnitude,
-    )
-    [x_data, data_phse] = mode_to_frequency(
-        modescan["RF"],
-        modescan["harmonic_number"],
-        modescan["tunes"][""]([modescan["ax_label"], "_tune"])["tune"],
-        data_phase,
-    )
+    plt.subplot(2, 2, 3)
+    plot_1d_data(plot_modescan_amplitude_f)
+    plt.subplot(2, 2, 4)
+    plot_1d_data(plot_modescan_phase_f)
 
-    plt.plot(x_data * 1e-6, data_mag)
-    plt.xlim([0, max(x_data * 1e-6)])
-    plt.title("Amplitude")
-    plt.xlabel("Frequency (MHz)")
-
-    plt.plot(x_data * 1e-6, data_phse, "DisplayName", "data", "LineWidth", 2)
-    # take the mean of an even number of points to make things more robust['']
-    grad_start = np.mean(data_phse[1:4])
-    grad_end = np.mean(data_phse[-5:-1])
-    target_grad = (grad_end - grad_start) / x_data[-1]
-    phase_offset = x_data * target_grad
+    # take the mean of an even number of points to make things more robust.
+    grad_start = np.mean(data_f_phase[1:4])
+    grad_end = np.mean(data_f_phase[-5:-1])
+    target_grad = (grad_end - grad_start) / x_plt_axis_f[-1]
+    phase_offset = x_plt_axis_f * target_grad
     phase_angle = np.round(phase_offset[-1] * 10) / 10
-    delay_time = np.round(phase_offset[-1] / (360 * x_data[-1]) * 1e12)
+    delay_time = np.round(phase_offset[-1] / (360 * x_plt_axis_f[-1]) * 1e12)
     velocity_factor = 0.7
     adjustment_length = round(delay_time * 1e-12 * velocity_factor * 3e8 * 1e3)
     plt.plot(
@@ -411,8 +557,8 @@ def plotting_modescan(data_magnitude, data_phase, modescan: dict):
         2,
     )
     plt.plot(
-        x_data * 1e-6,
-        np.ones(len(x_data)) * -90,
+        x_plt_axis_f,
+        np.ones(len(x_plt_axis_f)) * -90,
         ":r",
         "DisplayName",
         "Limits",
@@ -420,18 +566,14 @@ def plotting_modescan(data_magnitude, data_phase, modescan: dict):
         2,
     )
     plt.plot(
-        x_data * 1e-6,
-        np.ones(len(x_data)) * 90,
+        x_plt_axis_f,
+        np.ones(len(x_plt_axis_f)) * 90,
         ":r",
         "LineWidth",
         2,
         "HandleVisibility",
         "off",
     )
-    plt.title("Phase (deg)")
-    plt.xlim([1, max(x_data * 1e-6)])
-    plt.legend("Location", "northoutside")
-    plt.xlabel("Frequency (MHz)")
 
 
 def plotting_spectrum(requested_data: list[dict], analysed_data):
