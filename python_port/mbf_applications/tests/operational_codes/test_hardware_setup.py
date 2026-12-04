@@ -1,4 +1,6 @@
-from mbf_applications.operational_codes.hardware_setup import setup_sequencer_stage_data
+from mbf_applications.operational_codes.hardware_setup import (
+    setup_sequencer_stage_data,
+)
 
 
 def test_setup_sequencer_stage_data():
@@ -10,7 +12,7 @@ def test_setup_sequencer_stage_data():
         excitation_level="TEST3",
         bank=33,
     )
-    assert output is dict
+    assert type(output) is dict
     assert output["duration"] == 44
     assert output["dwell"] == 55
     assert output["capture"] == "TEST1"

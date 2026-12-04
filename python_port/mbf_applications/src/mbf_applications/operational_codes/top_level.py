@@ -16,6 +16,7 @@ from data_retrival import (
     archival_retrieval,
 )
 from hardware_setup import (
+    get_all_tunes,
     restore_bbbfe_system_phase_scan,
     restore_bunch_motion,
     restore_doris_target_phase_scan,
@@ -275,7 +276,8 @@ def growdamp_all(
         data["excitation_tune"] = (
             data["tunes"][f"{mbf_axis}_tune"]["tune"] + tune_offset
         )
-
+    # Tunes
+    data["tunes"] = get_all_tunes()
     run_single_axis_measurement(
         setup_info=data,
         hardware_setup_function=setup_growdamp,
@@ -337,6 +339,8 @@ def modescan_all(
     data["excitation_gain"] = excitation_gain
     data["start_state"] = "TuneOnly"
     data["end_state"] = "Feedback"
+    # Tunes
+    data["tunes"] = get_all_tunes()
 
     run_single_axis_measurement(
         setup_info=data,
@@ -395,6 +399,8 @@ def mbf_spectrum_all(
     data["repeat"] = repeat
     data["start_state"] = "TuneOnly"
     data["end_state"] = "Feedback"
+    # Tunes
+    data["tunes"] = get_all_tunes()
 
     run_single_axis_measurement(
         setup_info=data,
@@ -427,6 +433,8 @@ def Bunch_motion_all(
     data["auto_setup"] = auto_setup
     data["plotting"] = plotting
     data["additional_save_location"] = additional_save_location
+    # Tunes
+    data["tunes"] = get_all_tunes()
 
     run_multi_axis_measurement(
         setup_info=data,
@@ -496,6 +504,8 @@ def frontend_clock_phase_scan(
     data["sweep_end"] = sweep_end
     data["start_state"] = "TuneOnly"
     data["end_state"] = "TuneOnly"
+    # Tunes
+    data["tunes"] = get_all_tunes()
 
     run_single_axis_measurement(
         setup_info=data,
@@ -577,6 +587,8 @@ def frontend_gain_scan(
     data["sweep_speed"] = sweep_speed
     data["start_state"] = "TuneOnly"
     data["end_state"] = "TuneOnly"
+    # Tunes
+    data["tunes"] = get_all_tunes()
 
     run_single_axis_measurement(
         setup_info=data,
@@ -647,6 +659,8 @@ def frontend_system_phase_scan(
     data["sweep_speed"] = sweep_speed
     data["start_state"] = "TuneOnly"
     data["end_state"] = "TuneOnly"
+    # Tunes
+    data["tunes"] = get_all_tunes()
 
     run_single_axis_measurement(
         setup_info=data,
@@ -716,6 +730,8 @@ def DORIS_target_phase_scan(
     data["sweep_start"] = sweep_start
     data["sweep_step"] = sweep_step
     data["sweep_end"] = sweep_end
+    # Tunes
+    data["tunes"] = get_all_tunes()
 
     run_multi_axis_measurement(
         setup_info=data,
@@ -758,6 +774,8 @@ def mbf_pll_phase_scan(
     data["base_name"] = f"pll_phase_scan_{data['ax_label']}_axis"
     data["scan_step"] = step
     data["scan_range"] = scan_range
+    # Tunes
+    data["tunes"] = get_all_tunes()
 
     run_single_axis_measurement(
         setup_info=data,
@@ -810,6 +828,8 @@ def tunescan_over_modes_all(
     data["end_frequency"] = end_frequency
     data["start_state"] = "TuneOnly"
     data["end_state"] = "TuneOnly"
+    # Tunes
+    data["tunes"] = get_all_tunes()
 
     run_single_axis_measurement(
         setup_info=data,
@@ -866,6 +886,8 @@ def BBBFE_LO_scan(
     data["start_state"] = "TuneOnly"
     data["end_state"] = "TuneOnly"
     data["phase_pv"] = "SR23C-DI-BBFE-01:PHA"
+    # Tunes
+    data["tunes"] = get_all_tunes()
 
     run_multi_axis_measurement(
         setup_info=data,
@@ -914,6 +936,8 @@ def pll_PI_scan(
     data["monitor_bunches"] = monitor_bunches
     data["start_state"] = "TuneOnly"
     data["end_state"] = "TuneOnly"
+    # Tunes
+    data["tunes"] = get_all_tunes()
 
     run_single_axis_measurement(
         setup_info=data,

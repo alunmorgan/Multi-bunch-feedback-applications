@@ -1,0 +1,4 @@
+{
+  "tests/operational_codes/test_hardware_setup.py": true, 
+  "tests/test_helper_functions.py": true
+}

@@ -2,7 +2,7 @@ import datetime
 
 import numpy as np
 
-from mbf_applications.common import get_all_tunes, get_variable
+from mbf_applications.io_functions import get_variable
 
 
 def machine_environment():
@@ -14,8 +14,7 @@ def machine_environment():
     exp_data = {}
     exp_data["time"] = datetime.today()
     ## General machine parameters
-    # Tunes
-    exp_data["tunes"] = get_all_tunes
+
     # Ring mode
     exp_data["ringmode"] = get_variable["SR-CS-RING-01:MODE"]
     # Machine current

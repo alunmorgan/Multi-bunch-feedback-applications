@@ -5,7 +5,8 @@ import time
 
 import scipy
 from cothread.catools import FORMAT_TIME, caget, caput  # type: ignore
-from helper_functions import construct_datestamped_filename
+
+from mbf_applications.helper_functions import construct_datestamped_filename
 
 
 def slew_to_value(existing_value, target_value, step, pv):
