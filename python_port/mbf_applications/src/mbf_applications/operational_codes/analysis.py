@@ -651,7 +651,7 @@ def analysis_bunch_motion(data: dict) -> dict:
     return output
 
 
-def BBBFE_bunch_phase_variation_simulation(mbf_axis: str) -> dict:
+def frontend_bunch_phase_variation_simulation(mbf_axis: str) -> dict:
     # This def moves the phase between -60 and +60 around the nominal phase.:
     # a gain ramp across the train is established using the FIR.
     # For each phase value various DAC outputs are captured.

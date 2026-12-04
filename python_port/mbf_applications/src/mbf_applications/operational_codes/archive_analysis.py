@@ -12,6 +12,7 @@ from analysis import (
     analysis_spectrum,
     analysis_tunescan_over_modes,
 )
+from helper_functions import average_dict_list
 
 
 def archival_analysis_growdamp(
@@ -485,19 +486,3 @@ def reorganise_for_parameter_sweep(
 
     experimental_setup["param_vals"] = out_param
     return out_dr, experimental_setup
-
-
-def average_dict_list(data: list[dict]) -> list[dict]:
-    data_out = {}
-    for name in data[0].keys():
-        if type(data[0][name]) is dict:
-            new_list = []
-            for hw in range(len(data)):
-                new_list.append(data[hw][name])
-            data_out[name] = average_dict_list(new_list)
-        else:
-            temp = []
-            for ha in range(len(data)):
-                temp.append(data[ha][name])
-            data_out[name] = np.mean(temp)
-    return data_out

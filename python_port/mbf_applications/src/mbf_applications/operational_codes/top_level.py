@@ -423,7 +423,7 @@ def mbf_spectrum_all(
         plotting_spectrum(analysed_data, requested_data[0])
 
 
-def Bunch_motion_all(
+def bunch_motion_all(
     auto_setup: str = "yes",
     plotting: str = "yes",
     additional_save_location: str | None = None,

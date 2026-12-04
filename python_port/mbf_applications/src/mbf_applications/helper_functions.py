@@ -145,3 +145,19 @@ def sort_to_frequency_scale(
     print(x_data_out)
     print(data_out)
     return x_data_out, data_out
+
+
+def average_dict_list(data: list[dict]) -> list[dict]:
+    data_out = {}
+    for name in data[0].keys():
+        if type(data[0][name]) is dict:
+            new_list = []
+            for hw in range(len(data)):
+                new_list.append(data[hw][name])
+            data_out[name] = average_dict_list(new_list)
+        else:
+            temp = []
+            for ha in range(len(data)):
+                temp.append(data[ha][name])
+            data_out[name] = np.mean(temp)
+    return data_out

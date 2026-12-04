@@ -4,7 +4,6 @@ import os
 
 import numpy as np
 import scipy
-
 from Common import dir_list_gen, dir_list_gen_tree, reconfigure_to_lists
 from system_configuration import system_config
 
@@ -162,7 +161,7 @@ def growdamp_archive_calculate_extents(input_data):
     return extents
 
 
-def archival_extraction_pll_phase_scan(
+def archival_retrieval_pll_phase_scan(
     mbf_axis,
     date_range,
     scan_type="samples",

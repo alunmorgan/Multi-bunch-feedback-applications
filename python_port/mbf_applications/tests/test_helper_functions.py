@@ -192,3 +192,7 @@ def test_sort_to_frequency_scale():
         265290000.0,
     ]
     assert data_out == [0, 9, 1, 8, 2, 7, 3, 6, 4, 5]
+
+
+def test_average_dict_list():
+    assert False

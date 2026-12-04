@@ -3,12 +3,6 @@ from types import FunctionType
 
 import numpy as np
 import scipy
-from hardware_setup import (
-    mbf_pll_start,
-    reestablish_tune_measurement,
-)
-from pyMBF_read.mbf_read import read_det, read_mem
-
 from Common import (
     generate_sweep,
     get_operational_mode,
@@ -18,6 +12,11 @@ from Common import (
     setup_operational_mode,
     slew_to_value,
 )
+from hardware_setup import (
+    mbf_pll_start,
+    reestablish_tune_measurement,
+)
+from pyMBF_read.mbf_read import read_det, read_mem
 from system_configuration import system_config
 
 
@@ -264,7 +263,7 @@ def capture_modescan(input_settings: dict, pv_names: dict) -> dict:
     return modescan
 
 
-def mbf_modescan_config(mbf_axis: str) -> None:
+def modescan_config(mbf_axis: str) -> None:
     """Contains the axis specific settings desired for the modescan experiment.
 
     Args:
@@ -364,7 +363,7 @@ def capture_bunch_motion(pv_names: dict) -> dict:
 
     Example: bunch_motion = bunch_motion_capture(pv_names)
     """
-    [turn_count, turn_offset] = mbf_bunch_motion_config()
+    [turn_count, turn_offset] = bunch_motion_config()
     # Generate the base PV names['']
     pv_head_T = pv_names["hardware_names"]["T"]
     pv_head_L = pv_names["hardware_names"]["L"]
@@ -413,7 +412,7 @@ def capture_bunch_motion(pv_names: dict) -> dict:
     return bunch_motion
 
 
-def mbf_bunch_motion_config():
+def bunch_motion_config():
     """Contains the specific settings desired for the bunch motion experiment.
     Example: turn_count, turn_offset = mbf_bunch_motion_config()
     """
@@ -464,7 +463,7 @@ def capture_tunescan_over_modes(mbf_axis: str, pv_names: dict) -> dict:
     return tunescan
 
 
-def mbf_tunescan_over_modes_config(mbf_axis: str) -> None:
+def tunescan_over_modes_config(mbf_axis: str) -> None:
     """Contains the axis specific settings desired for the tunescan experiment.
 
     Args:
