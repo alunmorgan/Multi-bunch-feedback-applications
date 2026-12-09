@@ -91,7 +91,7 @@ def run_single_axis_measurement(
     if setup_info["additional_save_location"]:
         scipy.savemat(setup_info["additional_save_location"], data)
         with open(f"{setup_info['additional_save_location']}.json", "w") as f:
-            json.dumps(data, f, indent=4)
+            json.dump(data, f, indent=4)
 
 
 def run_multi_axis_measurement(

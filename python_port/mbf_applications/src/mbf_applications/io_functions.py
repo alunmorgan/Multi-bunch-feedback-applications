@@ -107,7 +107,7 @@ def save_to_archive(root_string, data):
     )
     scipy.savemat(f"{save_name}.mat", "data", "-v7.3")
     with open(f"{save_name}.json", "w") as f:
-        json.dumps(data, f, indent=4)
+        json.dump(data, f, indent=4)
     print(["Data saved to: , ", save_name])
     update_index(data=data, root_string=root_string, save_name=save_name)
 
