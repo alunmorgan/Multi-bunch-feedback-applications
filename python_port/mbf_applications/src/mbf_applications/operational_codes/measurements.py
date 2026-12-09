@@ -1,23 +1,24 @@
+import json
 import time
 from types import FunctionType
 
 import numpy as np
 import scipy
-from Common import (
+from hardware_setup import (
+    pll_start,
+    reestablish_tune_measurement,
+    setup_operational_mode,
+)
+from io_functions import (
     generate_sweep,
     get_operational_mode,
     get_variable,
     save_to_archive,
     set_variable,
-    setup_operational_mode,
     slew_to_value,
 )
-from hardware_setup import (
-    mbf_pll_start,
-    reestablish_tune_measurement,
-)
 from pyMBF_read.mbf_read import read_det, read_mem
-from system_configuration import system_config
+from system_configuration import data_paths, system_config
 
 
 def run_single_axis_measurement(
@@ -26,7 +27,8 @@ def run_single_axis_measurement(
     capture_function: FunctionType,
     restore_function: FunctionType,
 ):
-    [root_string, harmonic_number, pv_names] = system_config()
+    root_string = data_paths()
+    harmonic_number, pv_names = system_config()
     pv_head = pv_names["hardware_names"][setup_info["mbf_axis"]]
 
     frontend = pv_names["frontend"]["base"]
@@ -88,6 +90,8 @@ def run_single_axis_measurement(
     save_to_archive(root_string, data)
     if setup_info["additional_save_location"]:
         scipy.savemat(setup_info["additional_save_location"], data)
+        with open(f"{setup_info['additional_save_location']}.json", "w") as f:
+            json.dumps(data, f, indent=4)
 
 
 def run_multi_axis_measurement(
@@ -96,7 +100,8 @@ def run_multi_axis_measurement(
     capture_function: FunctionType,
     restore_function: FunctionType,
 ):
-    [root_string, harmonic_number, pv_names] = system_config()
+    root_string = data_paths()
+    harmonic_number, pv_names = system_config()
     mbf_pv_x = pv_names["hardware_names"]["x"]
     mbf_pv_y = pv_names["hardware_names"]["y"]
     mbf_pv_s = pv_names["hardware_names"]["s"]
@@ -671,7 +676,7 @@ def capture_frontend_gain_scan(setup_info: dict, pv_names: dict) -> dict:
 
 
 def capture_frontend_system_phase_scan(setup_info: dict, pv_names: dict) -> dict:
-    [root_string, _1, pv_names] = system_config()
+    _1, pv_names = system_config()
     pv_head = pv_names["hardware_names"][setup_info["mbf_axis"]]
 
     detector = pv_names["tails"]["Detector"]
@@ -757,7 +762,7 @@ def capture_frontend_system_phase_scan(setup_info: dict, pv_names: dict) -> dict
 
 
 def capture_doris_target_phase_scan(setup_info: dict, pv_names: dict) -> dict:
-    [root_string, _1, pv_names] = system_config()
+    _1, pv_names = system_config()
 
     doris_pv = pv_names["doris"]["phase"]
     detector = pv_names["tails"]["Detector"]
@@ -810,7 +815,7 @@ def capture_doris_target_phase_scan(setup_info: dict, pv_names: dict) -> dict:
 
 
 def capture_pll_phase_scan(setup_info: dict, pv_names: dict) -> dict:
-    [root_path, _1, pv_names] = system_config()
+    _1, pv_names = system_config()
     name = pv_names["hardware_names"][setup_info["mbf_axis"]]
     pll_tails = pv_names["tails"]["pll"]
     setup_info["mbf_fll"]["target_bunches"] = get_variable(
@@ -913,7 +918,7 @@ def capture_frontend_lo_phase_scan(data: dict, pv_names: dict) -> dict:
 
 
 def capture_pll_pi_scan(setup_info: dict, pv_names: dict) -> dict:
-    [root_string, _1, pv_names] = system_config()
+    _1, pv_names = system_config()
     pv_head = pv_names["hardware_names"][setup_info["mbf_axis"]]
     pll_tails = pv_names["tails"]["pll"]
     pll_data = setup_info
@@ -934,7 +939,7 @@ def capture_pll_pi_scan(setup_info: dict, pv_names: dict) -> dict:
             # initialise loop
             set_variable(f"{pv_head}{pll_tails['i']}", setup_info["i_vals"][jfe])
             set_variable(f"{pv_head}{pll_tails['p']}", setup_info["p_vals"][ser])
-            mbf_pll_start(
+            pll_start(
                 setup_info["mbf_axis"],
                 pllbunches=setup_info["monitor_bunches"],
                 guardbunches=setup_info["guardbunches"],

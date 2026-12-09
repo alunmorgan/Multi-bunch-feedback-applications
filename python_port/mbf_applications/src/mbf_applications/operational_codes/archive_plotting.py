@@ -3,9 +3,8 @@ import datetime
 import matplotlib.pyplot as plt
 import matplotlib.text as mplt
 import numpy as np
-from plotting import populate_graph
-
 from Common import reconfigure_to_lists, system_config
+from plotting import plot_1d_data, populate_graph
 
 
 def populate_archive_graph(input_data, years_input, times, x_plt_axis):
@@ -132,7 +131,7 @@ def archival_plotting_growdamp(
     # Example: growdamp_archival_plotting(requested_data, dataset, error_active,
     #                                           times, setup, selections, extents)
     """
-    # Only do something if there is data to do something with['']
+    # Only do something if there is data to do something with.
     if not times:
         return
 
@@ -157,105 +156,125 @@ def archival_plotting_growdamp(
         this_year,
     ]
     years_colours = ["r", "b", "k", "g", "c", "m"]
+
+    if experimental_setup["anal_type"] == "parameter_sweep":
+        graph_labels = []
+        for hw in range(len(experimental_setup["param"])):
+            graph_labels[hw] = experimental_setup["param"][hw]
+
     f_names = dataset.keys()
 
-    fig, _1 = plt.subplot_mosaic(
-        [["upper left", "upper right"], ["lower left", "lower right"]],
-        figsize=(5.5, 3.5),
-        layout="constrained",
-    )
+    for fname in f_names:
+        ymin = min(min(dataset[f_names[fname]]["damping_rate"], [], 2))
+        ymin = min(ymin, 0)
+
+        ymax = max(max(dataset[f_names[fname]]["damping_rate"], [], 2))
+        ymax = ymax + ymax / 10
+        ymax = max(ymax, 0)
+
+    fig = plt.figure(constrained_layout=True)
     fig.suptitle(graph_title)
     fig.xlabel("Mode")
-    cks = 1
-    for jse in f_names:
-        if experimental_setup["anal_type"] == "parameter_sweep":
-            graph_labels = []
-            for hw in range(1, len(experimental_setup["param"])):
-                graph_labels[hw] = experimental_setup["param"](hw)
+    axs = fig.subplots(3, 1)
 
-            plt.plot(
-                x_plt_axis,
-                dataset[jse]["damping_rate"],
-                "LineWidth",
-                2,
-            )
-            plt.legend(graph_labels)
-        else:
+    plot_damping_rate = {}
+    plot_damping_rate["ylabel"] = "rates (1/turns)"
+    plot_damping_rate["xlim"] = [ymin, ymax]
+    plot_damping_rate["xdata"] = []
+    plot_damping_rate["ydata"] = []
+    plot_damping_rate["data_name"] = graph_labels
+    plot_damping_rate["y_limit_levels"] = [0]
+    if experimental_setup["anal_type"] == "parameter_sweep":
+        for fname in f_names:
+            plot_damping_rate["xdata"].append(x_plt_axis)
+            plot_damping_rate["ydata"].append(dataset[fname]["damping_rate"])
+
+        plot_1d_data(ax=axs[0], plot_data=plot_damping_rate)
+    else:
+        for fname in f_names:
             populate_graph(
-                dataset[jse]["damping_rate"],
+                dataset[fname]["damping_rate"],
                 years_input,
                 years_colours,
                 times,
                 x_plt_axis,
             )
 
-        plt.plot(
-            [x_plt_axis[0], x_plt_axis[-1]], [0, 0], "r:", "HandleVisibility", "off"
-        )
-        plt.ylabel([jse, " rates (1/turns)"])
-        if cks == 2:
-            leg = plt.legend("show")
-            leg["Layout"]["Tile"] = "east"
-        else:
-            plt.legend("off")
-
-        ymin = min(min(dataset[f_names[jse]]["damping_rate"], [], 2))
-        ymin = min(ymin, 0)
-
-        ymax = max(max(dataset[f_names[jse]]["damping_rate"], [], 2))
-        ymax = ymax + ymax / 10
-        ymax = max(ymax, 0)
-
-        plt.ylim([ymin, ymax])
-        plt.xlim([min(x_plt_axis), max(x_plt_axis)])
-        cks += 1
-
-    # add labels if it is a parameter sweep['']
     if experimental_setup["anal_type"] == "parameter_sweep":
+        # add labels if it is a parameter sweep.
         labels = []
         for tb in range(len(experimental_setup["param"])):
-            labels[tb] = experimental_setup["param"](tb)
+            labels[tb] = experimental_setup["param"][tb]
 
         plt.legend(labels)
 
-    if experimental_setup["anal_type"] == "parameter_sweep":
-        fig, _1 = plt.subplot_mosaic(
-            [["upper left", "upper right"], ["lower left", "lower right"]],
-            figsize=(5.5, 3.5),
-            layout="constrained",
-        )
+        plot_growdamp_archive_ps = {}
+        plot_growdamp_archive_ps["xlabel"] = experimental_setup["sweep_parameter"]
+        plot_growdamp_archive_ps["ylabel"] = "rates (1/turns)"
+        plot_growdamp_archive_ps["xdata"] = []
+        plot_growdamp_archive_ps["ydata"] = []
+        plot_growdamp_archive_ps["data_name"] = []
+        plot_growdamp_archive_ps["y_limit_lines"] = [
+            experimental_setup["param"][0],
+            experimental_setup["param"][-1],
+        ]
+        for fname in f_names:
+            plot_growdamp_archive_ps["xdata"].append(experimental_setup["param"])
+            plot_growdamp_archive_ps["ydata"].append(
+                dataset[f_names[fname]]["damping_rate"]
+            )
+            plot_growdamp_archive_ps["data_name"].append(f"{f_names[fname]}")
+
+        fig = plt.figure(constrained_layout=True)
         fig.suptitle(
             f"Damping rates vs {experimental_setup['sweep_parameter']} in the "
             f"{experimental_setup['axis']} axis",
         )
-        plt.xlabel(experimental_setup["sweep_parameter"])
-        for jse in f_names:
-            plt.plot(experimental_setup["param"], dataset[f_names[jse]]["damping_rate"])
-            plt.ylabel([f_names[jse], " rates (1/turns)"])
-            plt.plot(
-                experimental_setup["param"][0],
-                experimental_setup["param"][-1],
-                [0, 0],
-                "r:",
-                "HandleVisibility",
-                "off",
-            )
+        axs = fig.subplots(2, 1)
+        plot_1d_data(ax=axs[0], plot_data=plot_growdamp_archive_ps)
 
         if experimental_setup["sweep_parameter"] == "current":
-            fig, _1 = plt.subplot_mosaic(
-                [["upper left", "upper right"], ["lower left", "lower right"]],
-                figsize=(5.5, 3.5),
-                layout="constrained",
-            )
+            fig = plt.figure(constrained_layout=True)
             fig.suptitle("Extrapolated data")
+            axs = fig.subplots(2, 1)
             plt.xlabel(experimental_setup["sweep_parameter"])
             x1 = range(300)
-            for jse in f_names:
-                passive_mode_rate = np.zeros(len(dataset[jse]["damping_rate"]))
-                for ks in range(1, len(dataset[jse]["damping_rate"])):
+            plot_growdamp_archive_ps_current = {}
+            plot_growdamp_archive_ps_current["xlabel"] = experimental_setup[
+                "sweep_parameter"
+            ]
+            plot_growdamp_archive_ps_current["ylabel"] = "rates (1/turns)"
+            plot_growdamp_archive_ps_current["xdata"] = []
+            plot_growdamp_archive_ps_current["ydata"] = []
+            plot_growdamp_archive_ps_current["data_name"] = []
+            plot_growdamp_archive_ps_current["y_limit_lines"] = [
+                experimental_setup["param"][0],
+                experimental_setup["param"][-1],
+            ]
+            for fname in f_names:
+                plot_growdamp_archive_ps_current["xdata"].append(
+                    experimental_setup["param"]
+                )
+                plot_growdamp_archive_ps_current["ydata"].append(
+                    dataset[f_names[fname]]["damping_rate"]
+                )
+            plot_growdamp_archive_ps_current["data_name"].append(f"{f_names[fname]}")
+
+            plot_growdamp_archive_current_fit = {}
+            plot_growdamp_archive_current_fit["xlabel"] = experimental_setup[
+                "sweep_parameter"
+            ]
+            plot_growdamp_archive_current_fit["ylabel"] = "rates (1/turns)"
+            plot_growdamp_archive_current_fit["xdata"] = []
+            plot_growdamp_archive_current_fit["ydata"] = []
+            plot_growdamp_archive_current_fit["data_name"] = []
+            plot_growdamp_archive_ps_current["y_limit_lines"] = [0]
+            for fname in f_names:
+                passive_mode_rate = np.zeros(len(dataset[fname]["damping_rate"]))
+                for ks in range(1, len(dataset[fname]["damping_rate"])):
                     P = np.polyfit(
                         experimental_setup["param"],
-                        dataset[jse]["damping_rate"][:, ks],
+                        dataset[fname]["damping_rate"][:, ks],
                         1,
                     )
                     passive_mode_rate[ks] = P[0]
@@ -273,27 +292,19 @@ def archival_plotting_growdamp(
                         if item == -1
                     ]
                     if P_loc:
-                        plt.plot(
-                            x1,
-                            P_points,
-                            "DisplayName",
-                            f"Mode {x_plt_axis(ks)}: {x1(P_loc)} mA",
-                            "LineWidth",
-                            2,
+                        plot_growdamp_archive_current_fit["xdata"].append(x1)
+                        plot_growdamp_archive_current_fit["ydata"].append(P_points)
+                        plot_growdamp_archive_current_fit["data_name"].append(
+                            f"Mode {x_plt_axis(ks)}: {x1(P_loc)} mA"
                         )
                         plt.plot(
                             experimental_setup["param"],
-                            dataset[jse]["damping_rate"][:, ks],
+                            dataset[fname]["damping_rate"][:, ks],
                             "ko",
                             "HandleVisibility",
                             "off",
                         )
-
-                plt.xlabel(experimental_setup["sweep_parameter"])
-                plt.ylabel([jse, " rates (1/turns)"])
-                #         plt.legend('Location', 'eastoutside')
-                plt.legend("off")
-                plt.plot([x1[0], x1[-1]], [0, 0], "r:", "HandleVisibility", "off")
+                plot_1d_data(ax=axs[0], plot_data=plot_growdamp_archive_current_fit)
 
 
 def archival_plotting_growthrates(
@@ -351,11 +362,9 @@ def archival_plotting_growthrates(
         for hw in range(1, len(experimental_setup["param"])):
             graph_labels[hw] = experimental_setup["param"](hw)
 
-    fig, _1 = plt.subplot_mosaic(
-        [["upper left", "upper right"], ["lower left", "lower right"]],
-        figsize=(5.5, 3.5),
-        layout="constrained",
-    )
+    fig = plt.figure(constrained_layout=True)
+    fig.suptitle(graph_title)
+    axs = fig.subplots(2, 1)
     mplt.annotation(
         "textbox",
         [0, 1, -0.3, 0.3, 0.3],
@@ -366,38 +375,39 @@ def archival_plotting_growthrates(
         "Interpreter",
         "none",
     )
+    ymin_growth = min(min(dr_growth, [], 2))
+    ymin_growth = min(ymin_growth, 0)
+    ymax_growth = max(max(dr_growth, [], 2))
+    ymax_growth = ymax_growth + ymax_growth / 10
+
+    ymin_active = min(min(dr_active, [], 2))
+    ymin_active = min(ymin_active, 0)
+    ymax_active = max(max(dr_active, [], 2))
+    ymax_active = ymax_active + ymax_active / 10
+
     if experimental_setup["anal_type"] == "parameter_sweep":
-        plt.plot(x_plt_axis, dr_growth, "LineWidth", 2)
-        plt.legend(graph_labels)
+        plot_growth = {}
+        plot_growth["xlabel"] = "Mode"
+        plot_growth["ylabel"] = "Growth rates (1/turns)"
+        plot_growth["ylim"] = [ymin_growth, ymax_growth]
+        plot_growth["xdata"] = [x_plt_axis]
+        plot_growth["ydata"] = [dr_growth]
+        plot_growth["data_names"] = graph_labels
+        plot_growth["y_limit_lines"] = [0]
+
+        plot_active = {}
+        plot_active["xlabel"] = "Mode"
+        plot_active["ylabel"] = "Active damping rates (1/turns)"
+        plot_active["ylim"] = [ymin_active, ymax_active]
+        plot_active["xdata"] = [x_plt_axis]
+        plot_active["ydata"] = [dr_active]
+        plot_active["data_names"] = graph_labels
+        plot_active["y_limit_lines"] = [0]
+        plot_1d_data(ax=axs[1], plot_data=plot_active)
     else:
         populate_graph(dr_growth, years_input, years_colours, times, x_plt_axis)
+        populate_graph(dr_active, years_input, years_colours, times, x_plt_axis)
 
-    plt.plot([x_plt_axis[0], x_plt_axis[-1]], [0, 0], "r:", "HandleVisibility", "off")
-    fig.suptitle(graph_title)
-    plt.xlabel("Mode")
-    plt.ylabel("Growth rates (1/turns)")
-    ymin = min(min(dr_growth, [], 2))
-    ymin = min(ymin, 0)
-
-    ymax = max(max(dr_growth, [], 2))
-    ymax = ymax + ymax / 10
-    plt.ylim([ymin, ymax])
-    if experimental_setup["anal_type"] == "parameter_sweep":
-        plt.plot(x_plt_axis, dr_active, "LineWidth", 2)
-        plt.legend(graph_labels)
-    else:
-        populate_graph(dr_active, years_input, times, x_plt_axis)
-
-    plt.plot([x_plt_axis[0], x_plt_axis[-1]], [0, 0], "r:", "HandleVisibility", "off")
-    # fig.suptitle(graph_title)
-    plt.xlabel("Mode")
-    plt.ylabel("Active damping rates (1/turns)")
-    ymin = min(min(dr_active, [], 2))
-    ymin = min(ymin, 0)
-
-    ymax = max(max(dr_active, [], 2))
-    ymax = ymax + ymax / 10
-    plt.ylim([ymin, ymax])
     ck = 1
     for hrd in range(len(ranges_to_printlay)):
         if ranges_to_printlay[hrd] == "time":
@@ -413,14 +423,18 @@ def archival_plotting_growthrates(
             plt.ylabel(ranges_to_printlay[hrd])
             ck = ck + 1
 
+    plot_fill_pattern = {}
+    plot_fill_pattern["title"] = "Fill pattern variation"
+    plot_fill_pattern["ylabel"] = "Charge (nC)"
+    plot_fill_pattern["xlim"] = [1, harmonic_number]
+    plot_fill_pattern["xdata"] = []
+    plot_fill_pattern["ydata"] = []
     for hkw in range(len(requested_data)):
-        plt.plot(range(harmonic_number), requested_data[hkw]["fill_pattern"], "b")
+        plot_fill_pattern["xdata"].append(range(harmonic_number))
+        plot_fill_pattern["ydata"].append(requested_data[hkw]["fill_pattern"])
+    plot_1d_data(ax=axs[2], plot_data=plot_fill_pattern)
 
-    plt.ylim(bottom=0)
-    plt.xlim((1, harmonic_number))
-    fig.suptitle("Fill pattern variation")
-    plt.ylabel("Charge (nC)")
-    # add labels if it is a parameter sweep['']
+    # add labels if it is a parameter sweep.
     if experimental_setup["anal_type"] == "parameter_sweep":
         labels = []
         for tb in range(len(experimental_setup["param"])):
@@ -429,11 +443,8 @@ def archival_plotting_growthrates(
         plt.legend(labels)
 
     if experimental_setup["anal_type"] == "parameter_sweep":
-        fig, _1 = plt.subplot_mosaic(
-            [["upper left", "upper right"], ["lower left", "lower right"]],
-            figsize=(5.5, 3.5),
-            layout="constrained",
-        )
+        fig = plt.figure(constrained_layout=True)
+
         plt.plot(experimental_setup["param"], dr_growth)
         plt.xlabel(experimental_setup["sweep_parameter"])
         plt.ylabel("Growth rates (1/turns)")
@@ -596,8 +607,6 @@ def archival_plotting_modescan(
         graph_labels = []
         for hw in range(1, len(experimental_setup["param"])):
             graph_labels[hw] = experimental_setup["param"][hw]
-
-    # FIXME
 
     if experimental_setup["anal_type"] == "parameter_sweep":
         plt.plot(x_plt_axis, data_magnitude)

@@ -5,7 +5,7 @@ import os
 import numpy as np
 import scipy
 from Common import dir_list_gen, dir_list_gen_tree, reconfigure_to_lists
-from system_configuration import system_config
+from system_configuration import data_paths
 
 
 def archival_retrieval(
@@ -114,7 +114,7 @@ def archival_retrieval_dataset(
     Example: archival_retrieval('x', [datetime(2023, 1, 1), datetime("now")])
     """
     # Getting the desired system setup parameters.
-    root_string, _2, _1 = system_config()
+    root_string = data_paths()
 
     requested_data = []
     if bypass_index == "no":
@@ -277,7 +277,7 @@ def archival_retrieval_checkout(
     Example: mbf_checkout_archival_retrieval('x',
                            [datetime(2023, 1, 1), datetime("now")])
     """
-    root_string, _3, _2, _1 = system_config()
+    root_string = data_paths()
     filter_names = dir_list_gen(root_string, "", 1)
     filter_names = filter_names(f"DL_checkout_{ax}" in filter_names)
     filter_names = filter_names.replace("_index.mat", "")

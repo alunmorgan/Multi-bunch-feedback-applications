@@ -657,7 +657,7 @@ def frontend_bunch_phase_variation_simulation(mbf_axis: str) -> dict:
     # For each phase value various DAC outputs are captured.
     # The idea of this is to simulate the impact of a phase gradient across the
     # bunch train.
-    [_1, harmonic_number, pv_names] = system_config
+    harmonic_number, pv_names = system_config()
     mbf_names = pv_names["hardware_names"]
     mbf_vars = pv_names["tails"]
     bbbfe_vars = pv_names["frontend"]

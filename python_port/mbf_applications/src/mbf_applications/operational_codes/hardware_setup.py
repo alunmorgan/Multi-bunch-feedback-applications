@@ -109,8 +109,10 @@ def setup_growdamp(input_settings: dict, pv_names: dict):
     )
     ## set up PLL
     if input_settings["pll_tracking"] == "yes":
-        pll_setup(
-            "x", input_settings["pll_bunches"], input_settings["pll_guard_bunches"]
+        pll_start(
+            mbf_axis="x",
+            pllbunches=input_settings["pll_bunches"],
+            guardbunches=input_settings["pll_guard_bunches"],
         )
         set_variable(f"{pv_head}{nco2['PLL_follow']}", "Follow")
         set_variable(f"{pv_head}{nco2['gaindb']}", -30)
@@ -148,7 +150,7 @@ def set_bank(ax: str, bank: int, out_type: int):
 
     Example:  mbf_set_bank(ax, bank, out_type)
     """
-    _1, harmonic_number, pv_names = system_config()
+    harmonic_number, pv_names = system_config()
     bb = pv_names["tails"]["Bunch_bank"][f"bank{bank}"]
     pv_head = [pv_names["hardware_names"][ax]]
     if out_type == 0:
@@ -256,7 +258,7 @@ def set_sequencer_state(
 
     Example: set_sequencer_state(ax, state, tune, setup_data)
     """
-    _2, _1, pv_names = system_config()
+    _1, pv_names = system_config()
     system_axis = pv_names["hardware_names"][ax]
     seq = pv_names["tails"]["Sequencer"][f"seq{state}"]
     set_variable(f"{system_axis}{seq['start_frequency']}", sweep_start)
@@ -287,7 +289,7 @@ def reestablish_tune_measurement(
           mbf_axis: 'x','y', or 's'
     Example: reestablish_tune_measurement('x')
     """
-    _1, harmonic_number, pv_names = system_config()
+    harmonic_number, pv_names = system_config()
     base = pv_names["hardware_names"][mbf_axis]
     tune_sequencer = pv_names["tails"]["Sequencer"]["seq1"]
     tune_bank = pv_names["tails"]["Bunch_bank"]["bank1"]
@@ -463,7 +465,7 @@ def setup_bunch_motion(setup_info: dict, pv_names: dict) -> None:
 
 def frontend_detector_restore(mbf_axis: str, detector_setup: dict):
     mbf_axis = mbf_axis.lower()
-    [_2, _1, pv_names] = system_config()
+    _1, pv_names = system_config()
     mbf_names = pv_names["hardware_names"]
     detector = pv_names["tails"]["Detector"]
     # set up the individual tune detectors to run on 1,2,3
@@ -489,7 +491,7 @@ def frontend_detector_restore(mbf_axis: str, detector_setup: dict):
 
 
 def frontend_detector_setup(mbf_axis: str, single_bunch_location: int):
-    [_2, _1, pv_names] = system_config()
+    _1, pv_names = system_config()
     mbf_names = pv_names["hardware_names"]
     detector = pv_names["tails"]["Detector"]
     if single_bunch_location == 0:
@@ -558,7 +560,7 @@ def mbf_pll_bank_setup(
 
     example: mbf_fll_bank_setup(name,pllbunches,guardbunches)
     """
-    [_1, harmonic_number, pv_names] = system_config()
+    harmonic_number, pv_names = system_config()
     mbf_names = pv_names["hardware_names"]
     mbf_vars = pv_names["tails"]
     pllbunches = np.mod(pllbunches, harmonic_number - 1)
@@ -620,7 +622,7 @@ def mbf_pll_detector_setup(
 
     example: mbf_pll_detector_setup(mbf_axis, varargin)
     """
-    [_2, _1, pv_names] = system_config()
+    _1, pv_names = system_config()
     mbf_names = pv_names["hardware_names"]
     mbf_vars = pv_names["tails"]
     # Set up the PLL detector
@@ -645,7 +647,7 @@ def mbf_pll_detector_setup(
     )
 
 
-def mbf_pll_start(
+def pll_start(
     mbf_axis: str,
     pllbunches: int | list[int] = 400,
     guardbunches: int = 2,
@@ -675,7 +677,7 @@ def pll_initial_setup_values(mbf_axis: str):
     config file or be additional arguments in the future.
     mbf_axis(str): xys
     """
-    [_2, _1, pv_names] = system_config()
+    _1, pv_names = system_config()
     mbf_names = pv_names["hardware_names"]
     mbf_vars = pv_names["tails"]
     set_variable(
@@ -727,7 +729,7 @@ def pll_initialisation(
     improve tracking. if signal is lost this process can be run again.
     mbf_axis(str): x, y, or s
     """
-    [_2, _1, pv_names] = system_config()
+    _1, pv_names = system_config()
     mbf_names = pv_names["hardware_names"]
     mbf_vars = pv_names["tails"]
     ## Checking tune
@@ -816,7 +818,7 @@ def setup_feedback_for_bunch_train(
 
     Example: setup_for_bunch_train('x', 686)
     """
-    [_1, harmonic_number, pv_names] = system_config()
+    harmonic_number, pv_names = system_config()
     pv_head = pv_names["hardware_names"][mbf_axis]
     # feedback during quiecent mode
     feedback0 = pv_names["tails"]["Bunch_bank"]["bank0"]["FIR"]["enablewf"]
@@ -858,7 +860,7 @@ def setup_tune_bunch_selection(
 
     Example: setup_tune_bunch_selection('x', 40, 90, 10)
     """
-    [_1, harmonic_number, pv_names] = system_config()
+    harmonic_number, pv_names = system_config()
     if n_bunch == "all":
         nb: int = harmonic_number
     elif type(n_bunch) is int:
@@ -900,7 +902,7 @@ def configure_tune_sweep(
     # drive_bunch = 0:2:935;    # starts at 0
     # drive_bunch = 123
     # fb_on_off = 1;      # 0 => off, 1 => on
-    [_1, harmonic_number, pv_names] = system_config()
+    harmonic_number, pv_names = system_config()
     head = pv_names["hardware_names"][mbf_axis]
     bank1 = pv_names["tails"]["Bunch_bank"][""]("bank1")
     detectors = pv_names["tails"]["Detector"]
@@ -972,7 +974,7 @@ def setup_tunescan_over_modes(tunescan: dict):
     else:
         fb_on_off = 0
 
-    [_1, harmonic_number, pv_names] = system_config()
+    harmonic_number, pv_names = system_config()
     Detector = pv_names["tails"]["Detector"]
     Sequencer1 = pv_names["tails"]["Sequencer"]["seq1"]
     Bunch_bank1 = pv_names["tails"]["Bunch_bank"]["bank1"]
@@ -1151,7 +1153,7 @@ def get_all_tunes(axes: str = "xys", n_trys: int = 20):
 
     Example: tunes = get_all_tunes('xy')
     """
-    [_2, _1, pv_names] = system_config
+    _1, pv_names = system_config
     # Initialisation and ensuring the datastructure is consistent regardless of the
     # number of axes asked for.
     tunes = {}
@@ -1275,7 +1277,7 @@ def setup_operational_mode(mbf_axis: str, operational_mode: str):
     if mbf_axis == "it":
         mbf_axis = "s"
 
-    [_2, _1, pv_names] = system_config
+    _1, pv_names = system_config
     device = pv_names["hardware_names"][mbf_axis]
     if operational_mode == "TuneOnly":
         action = "TUNE"

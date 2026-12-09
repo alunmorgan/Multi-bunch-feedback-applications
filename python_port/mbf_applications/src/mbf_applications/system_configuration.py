@@ -256,9 +256,13 @@ def machine_environment():
     return exp_data
 
 
-def system_config():
+def data_paths():
     # root_path is the location for captured data.
-    root_path = "/dls/ops-data/Diagnostics/MBF/"
+    root_path = "/dls/ops-data/Diagnostics/TESTING/MBF"
+    return root_path
+
+
+def system_config():
     harmonic_number = 936
     ## RF frequency
     pv_names = {}
@@ -528,4 +532,4 @@ def system_config():
     pv_names["tails"]["dac"]["min"] = ":DAC:MMS:MIN"
     pv_names["tails"]["dac"]["std"] = ":DAC:MMS:STD"
     pv_names["tails"]["dac"]["dram_source"] = ":DAC:DRAM_SOURCE_S"
-    return root_path, harmonic_number, pv_names
+    return harmonic_number, pv_names

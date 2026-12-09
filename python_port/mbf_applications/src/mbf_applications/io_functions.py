@@ -1,5 +1,6 @@
 import csv
 import datetime
+import json
 import os
 import time
 
@@ -102,9 +103,11 @@ def save_to_archive(root_string, data):
         data["time"].yr,
         f"{data['time'].mth: 02d}",
         f"{data['time'].dy: 02d}",
-        f"{data['filename']}.mat",
+        f"{data['filename']}",
     )
-    scipy.savemat(save_name, "data", "-v7.3")
+    scipy.savemat(f"{save_name}.mat", "data", "-v7.3")
+    with open(f"{save_name}.json", "w") as f:
+        json.dumps(data, f, indent=4)
     print(["Data saved to: , ", save_name])
     update_index(data=data, root_string=root_string, save_name=save_name)
 
