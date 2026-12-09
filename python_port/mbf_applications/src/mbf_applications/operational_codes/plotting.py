@@ -47,22 +47,39 @@ def save_graphs(root_string: str, metadata: dict, graph_handles=()):
             )
 
 
-def plot_1d_data(plot_data: dict, y_type: str = "linear"):
+def plot_1d_data(ax, plot_data: dict, y_type: str = "linear"):
     if y_type == "linear":
         for ind in range(len(plot_data["xdata"])):
             plt.plot(plot_data["xdata"][ind], plot_data["ydata"][ind])
     elif y_type == "log":
         for ind in range(len(plot_data["xdata"])):
             plt.semilogy(plot_data["xdata"][ind], plot_data["ydata"][ind])
+    if "y_limit_lines" in plot_data:
+        for vals in plot_data["y_limit_lines"]:
+            plt.axhline(y=vals, color="red", linestyle=":", linewidth=2)
+    if "xlims" in plot_data:
+        plt.xlim(plot_data["xlims"][0], plot_data["xlims"][1])
+    if "ylims" in plot_data:
+        plt.xlim(plot_data["ylims"][0], plot_data["ylims"][1])
+    if "v_markers" in plot_data:
+        for marker in plot_data["v_markers"]:
+            plt.axvline(x=marker, linestyle=":", linewidth=2)
+    if "title" in plot_data:
+        plt.title(plot_data["title"])
+    if "xlabel" in plot_data:
+        plt.xlabel(plot_data["xlabel"])
+    if "ylabel" in plot_data:
+        plt.ylabel(plot_data["ylabel"])
+    plt.show()
 
-    plt.xlim(plot_data["xlims"][0], plot_data["xlims"][1])
-    plt.title(plot_data["title"])
-    plt.xlabel(plot_data["xlabel"])
-    plt.ylabel(plot_data["ylabel"])
 
+def plot_2d_data(ax, plot_data: dict, graph_type: str = "image"):
 
-def plot_2d_data():
-    pass
+    if graph_type == "image":
+        plt.pcolormesh([plot_data["x_scale"], plot_data["y_scale"]], plot_data["data"])
+        plt.colorbar("westoutside")
+
+    plt.show()
 
 
 def populate_graph(input_data, years_input, times, x_plt_axis):
@@ -371,33 +388,20 @@ def plotting_growdamp(data: dict, metadata: dict, plot_mode: str = "pos"):
             )
             plot_growth_fshift_f["data_name"].append(stages[ns])
 
-    ## Plotting
-
-    plt.figure()
-    plt.subplot(3, 4, 1)
-    plot_1d_data(plot_damping_modes)
-    plt.subplot(3, 4, 2)
-    plot_1d_data(plot_damping_error_modes)
-    plt.subplot(3, 4, 3)
-    plot_1d_data(plot_damping_fshift_modes)
-    plt.subplot(3, 4, 4)
-    plot_1d_data(plot_growth_modes)
-    plt.subplot(3, 4, 5)
-    plot_1d_data(plot_growth_error_modes)
-    plt.subplot(3, 4, 6)
-    plot_1d_data(plot_growth_fshift_modes)
-    plt.subplot(3, 4, 7)
-    plot_1d_data(plot_damping_f)
-    plt.subplot(3, 4, 8)
-    plot_1d_data(plot_damping_error_f)
-    plt.subplot(3, 4, 9)
-    plot_1d_data(plot_damping_fshift_f)
-    plt.subplot(3, 4, 10)
-    plot_1d_data(plot_growth_f)
-    plt.subplot(3, 4, 11)
-    plot_1d_data(plot_growth_error_f)
-    plt.subplot(3, 4, 12)
-    plot_1d_data(plot_growth_fshift_f)
+    fig = plt.figure(constrained_layout=True)
+    axs = fig.subplots(3, 4, sharex=False, sharey=False)
+    plot_1d_data(ax=axs[0], plot_data=plot_damping_modes)
+    plot_1d_data(ax=axs[1], plot_data=plot_damping_error_modes)
+    plot_1d_data(ax=axs[2], plot_data=plot_damping_fshift_modes)
+    plot_1d_data(ax=axs[3], plot_data=plot_growth_modes)
+    plot_1d_data(ax=axs[4], plot_data=plot_growth_error_modes)
+    plot_1d_data(ax=axs[5], plot_data=plot_growth_fshift_modes)
+    plot_1d_data(ax=axs[6], plot_data=plot_damping_f)
+    plot_1d_data(ax=axs[7], plot_data=plot_damping_error_f)
+    plot_1d_data(ax=axs[8], plot_data=plot_damping_fshift_f)
+    plot_1d_data(ax=axs[9], plot_data=plot_growth_f)
+    plot_1d_data(ax=axs[10], plot_data=plot_growth_error_f)
+    plot_1d_data(ax=axs[11], plot_data=plot_growth_fshift_f)
 
     mplt.annotation(
         "textbox",
@@ -458,82 +462,8 @@ def plotting_modescan(data_magnitude, data_phase, modescan: dict):
     )
     x_plt_axis_f = x_plt_axis_f * 1e-6
 
-    x_plt_axis = range(modescan["harmonic_number"])
-
-    plot_modescan_amplitude_modes = {}
-    plot_modescan_amplitude_modes["title"] = "Amplitude"
-    plot_modescan_amplitude_modes["xlabel"] = "Modes"
-    plot_modescan_amplitude_modes["ylabel"] = ""
-    plot_modescan_amplitude_modes["xlim"] = [x_plt_axis[0], x_plt_axis[-1]]
-    plot_modescan_amplitude_modes["xdata"] = [x_plt_axis]
-    plot_modescan_amplitude_modes["ydata"] = [data_magnitude]
-    plot_modescan_amplitude_modes["data_name"] = []
-
-    plot_modescan_phase_modes = {}
-    plot_modescan_phase_modes["title"] = "Phase (deg)"
-    plot_modescan_phase_modes["xlabel"] = "Modes"
-    plot_modescan_phase_modes["ylabel"] = ""
-    plot_modescan_phase_modes["xlim"] = [x_plt_axis[0], x_plt_axis[-1]]
-    plot_modescan_phase_modes["xdata"] = [x_plt_axis]
-    plot_modescan_phase_modes["ydata"] = [data_phase]
-    plot_modescan_phase_modes["data_name"] = []
-
-    plot_modescan_amplitude_f = {}
-    plot_modescan_amplitude_f["title"] = "Amplitude"
-    plot_modescan_amplitude_f["xlabel"] = "Frequency (MHz)"
-    plot_modescan_amplitude_f["ylabel"] = ""
-    plot_modescan_amplitude_f["xlim"] = [x_plt_axis_f[0], x_plt_axis_f[-1]]
-    plot_modescan_amplitude_f["xdata"] = [x_plt_axis_f]
-    plot_modescan_amplitude_f["ydata"] = [data_f_magnitude]
-    plot_modescan_amplitude_f["data_name"] = []
-
-    plot_modescan_phase_f = {}
-    plot_modescan_phase_f["title"] = "Phase (deg)"
-    plot_modescan_phase_f["xlabel"] = "Frequency (MHz)"
-    plot_modescan_phase_f["ylabel"] = ""
-    plot_modescan_phase_f["xlim"] = [x_plt_axis_f[0], x_plt_axis_f[-1]]
-    plot_modescan_phase_f["xdata"] = [x_plt_axis_f]
-    plot_modescan_phase_f["ydata"] = [data_f_phase]
-    plot_modescan_phase_f["data_name"] = []
-
-    # FIXME
-    fig = plt.figure()
-    fig.suptitle(
-        f"MBF modescan results {modescan['ax_label']} axis "
-        f"{modescan['time'].strftime('%d_%m_%y-%H-%M-%S')}"
-        f"Current: {(round(modescan['current']))} mA",
-    )
-
-    plt.subplot(2, 2, 1)
-    plot_1d_data(plot_modescan_amplitude_modes)
-    plt.subplot(2, 2, 2)
-    plot_1d_data(plot_modescan_phase_modes)
-
-    plt.plot(
-        range(modescan["harmonic_number"]),
-        np.ones(modescan["harmonic_number"]) * -90,
-        ":r",
-        "DisplayName",
-        "Limits",
-        "LineWidth",
-        2,
-    )
-    plt.plot(
-        range(modescan["harmonic_number"]),
-        np.ones(modescan["harmonic_number"]) * 90,
-        ":r",
-        "LineWidth",
-        2,
-        "HandleVisibility",
-        "off",
-    )
-    plt.subplot(2, 2, 3)
-    plot_1d_data(plot_modescan_amplitude_f)
-    plt.subplot(2, 2, 4)
-    plot_1d_data(plot_modescan_phase_f)
-
     # take the mean of an even number of points to make things more robust.
-    grad_start = np.mean(data_f_phase[1:4])
+    grad_start = np.mean(data_f_phase[0:4])
     grad_end = np.mean(data_f_phase[-5:-1])
     target_grad = (grad_end - grad_start) / x_plt_axis_f[-1]
     phase_offset = x_plt_axis_f * target_grad
@@ -541,6 +471,54 @@ def plotting_modescan(data_magnitude, data_phase, modescan: dict):
     delay_time = np.round(phase_offset[-1] / (360 * x_plt_axis_f[-1]) * 1e12)
     velocity_factor = 0.7
     adjustment_length = round(delay_time * 1e-12 * velocity_factor * 3e8 * 1e3)
+
+    x_plt_axis = range(modescan["harmonic_number"])
+
+    plot_modescan_amplitude_modes = {}
+    plot_modescan_amplitude_modes["title"] = "Amplitude"
+    plot_modescan_amplitude_modes["xlabel"] = "Modes"
+    plot_modescan_amplitude_modes["xlim"] = [x_plt_axis[0], x_plt_axis[-1]]
+    plot_modescan_amplitude_modes["xdata"] = [x_plt_axis]
+    plot_modescan_amplitude_modes["ydata"] = [data_magnitude]
+    plot_modescan_amplitude_modes["data_name"] = [""]
+
+    plot_modescan_phase_modes = {}
+    plot_modescan_phase_modes["title"] = "Phase (deg)"
+    plot_modescan_phase_modes["xlabel"] = "Modes"
+    plot_modescan_phase_modes["xlim"] = [x_plt_axis[0], x_plt_axis[-1]]
+    plot_modescan_phase_modes["xdata"] = [x_plt_axis]
+    plot_modescan_phase_modes["ydata"] = [data_phase]
+    plot_modescan_phase_modes["data_name"] = [""]
+    plot_modescan_phase_modes["y_limit_lines"] = [90, -90]
+
+    plot_modescan_amplitude_f = {}
+    plot_modescan_amplitude_f["title"] = "Amplitude"
+    plot_modescan_amplitude_f["xlabel"] = "Frequency (MHz)"
+    plot_modescan_amplitude_f["xlim"] = [x_plt_axis_f[0], x_plt_axis_f[-1]]
+    plot_modescan_amplitude_f["xdata"] = [x_plt_axis_f]
+    plot_modescan_amplitude_f["ydata"] = [data_f_magnitude]
+    plot_modescan_amplitude_f["data_name"] = [""]
+
+    plot_modescan_phase_f = {}
+    plot_modescan_phase_f["title"] = "Phase (deg)"
+    plot_modescan_phase_f["xlabel"] = "Frequency (MHz)"
+    plot_modescan_phase_f["xlim"] = [x_plt_axis_f[0], x_plt_axis_f[-1]]
+    plot_modescan_phase_f["xdata"] = [x_plt_axis_f]
+    plot_modescan_phase_f["ydata"] = [data_f_phase]
+    plot_modescan_phase_f["data_name"] = [""]
+    plot_modescan_phase_f["y_limit_lines"] = [90, -90]
+
+    fig = plt.figure(constained_layout=True)
+    fig.suptitle(
+        f"MBF modescan results {modescan['ax_label']} axis "
+        f"{modescan['time'].strftime('%d_%m_%y-%H-%M-%S')}"
+        f"Current: {(round(modescan['current']))} mA",
+    )
+    axs = fig.subplots(2, 2, sharex=False, sharey=False)
+    plot_1d_data(ax=axs[0], plot_data=plot_modescan_amplitude_modes)
+    plot_1d_data(ax=axs[1], plot_data=plot_modescan_phase_modes)
+    plot_1d_data(ax=axs[2], plot_data=plot_modescan_amplitude_f)
+    plot_1d_data(ax=axs[3], plot_data=plot_modescan_phase_f)
     plt.plot(
         phase_offset + grad_start,
         "DisplayName",
@@ -556,30 +534,12 @@ def plotting_modescan(data_magnitude, data_phase, modescan: dict):
         "LineWidth",
         2,
     )
-    plt.plot(
-        x_plt_axis_f,
-        np.ones(len(x_plt_axis_f)) * -90,
-        ":r",
-        "DisplayName",
-        "Limits",
-        "LineWidth",
-        2,
-    )
-    plt.plot(
-        x_plt_axis_f,
-        np.ones(len(x_plt_axis_f)) * 90,
-        ":r",
-        "LineWidth",
-        2,
-        "HandleVisibility",
-        "off",
-    )
 
 
 def plotting_spectrum(requested_data: list[dict], analysed_data):
-    """Plots the data saved and analysed by the earlier mbf_spectrum def s['']:
+    """Plots the data saved and analysed by the earlier mbf_spectrum.
     # Args:
-    #         all_data(structure): analysed data['']
+    #         all_data(structure): analysed data.
     #
     # Example: spectrum_plotting(data
     """
@@ -587,133 +547,59 @@ def plotting_spectrum(requested_data: list[dict], analysed_data):
         print("No data to plot")
         return
 
-    plt.figure("Position", [20, 40, 1200, 800])
-    fig, ax = plt.subplot_mosaic(
-        [["upper left", "upper right"], ["lower left", "lower right"]],
-        figsize=(5.5, 3.5),
-        layout="constrained",
-    )
-    fig.title(
+    signal_per_bunch = sum(analysed_data["bunch_f_data"], 2)
+    frequency_all_bunches = sum(analysed_data["bunch_f_data"], 1)
+
+    plot_spectrum = {}
+    plot_spectrum["x_scale"] = analysed_data["bunch_f_scale"] * 1e-3
+    plot_spectrum["y_scale"] = range(len(analysed_data["bunch_f_bunches"]))
+    plot_spectrum["data"] = analysed_data["bunch_f_data"]
+
+    plot_spectrum_bunches = {}
+    plot_spectrum_bunches["ylabel"] = "Bunch number"
+    plot_spectrum_bunches["xlim"] = [signal_per_bunch[0], signal_per_bunch[-1]]
+    plot_spectrum_bunches["xdata"] = [signal_per_bunch]
+    plot_spectrum_bunches["ydata"] = [range(len(analysed_data["bunch_f_bunches"]))]
+    plot_spectrum_bunches["data_name"] = [""]
+
+    plot_spectrum_f = {}
+    plot_spectrum_f["xlabel"] = "Frequency (KHz)"
+    plot_spectrum_f["xlim"] = [
+        min(analysed_data["bunch_f_scale"]) * 1e-3,
+        max(analysed_data["bunch_f_scale"]) * 1e-3,
+    ]
+    plot_spectrum_f["ylim"] = [0, max(frequency_all_bunches)]
+    plot_spectrum_f["xdata"] = [analysed_data["bunch_f_scale"] * 1e-3]
+    plot_spectrum_f["ydata"] = [frequency_all_bunches]
+    plot_spectrum_f["data_name"] = [""]
+
+    plot_spectrum_tune = {}
+    plot_spectrum_tune["xlabel"] = "Tune"
+    plot_spectrum_tune["xlim"] = [
+        min(analysed_data["bunch_f_scale"]) * 1e-3,
+        max(analysed_data["bunch_f_scale"]) * 1e-3,
+    ]
+    plot_spectrum_tune["ylim"] = [0, max(frequency_all_bunches)]
+    plot_spectrum_tune["xdata"] = [analysed_data["bunch_tune_scale"]]
+    plot_spectrum_tune["ydata"] = [frequency_all_bunches]
+    plot_spectrum_tune["data_name"] = [""]
+    plot_spectrum_tune["v_markers"] = [
+        requested_data["tunes"]["x_tune"]["tune"],
+        requested_data["tunes"]["y_tune"]["tune"],
+        requested_data["tunes"]["s_tune"]["tune"],
+    ]
+
+    fig = plt.figure(constrained_layout=True)
+    fig.suptitle(
         f"MBF spectrum results {requested_data['ax_label']} axis "
         f"{requested_data['time'].strftime('%a %d %b %Y, %I:%M%p')} "
         f"Current: {round(requested_data['current'])} mA"
     )
-    signal_per_bunch = sum(analysed_data["bunch_f_data"], 2)
-    frequency_all_bunches = sum(analysed_data["bunch_f_data"], 1)
-
-    plt.imagesc(
-        "Xdata",
-        analysed_data["bunch_f_scale"][""] * 1e-3,
-        "Ydata",
-        range(len(analysed_data["bunch_f_bunches"])),
-        "Cdata",
-        analysed_data["bunch_f_data"],
-        [-3, 0] + max(max(analysed_data["bunch_f_data"])),
-    )
-    plt.colorbar("westoutside")
-    set(ax[0], "YAxisLocation", "right")
-    set(ax[0], "YDir", "normal")
-    set(ax[0], "XTick", [])
-    set(ax[0], "YTick", [])
-    # plt.title(axis_label)
-    # bunches graph
-    plt.plot(signal_per_bunch, range(len(analysed_data["bunch_f_bunches"])))
-    set(ax[1], "YAxisLocation", "right")
-    set(ax[1], "XAxisLocation", "top")
-    set(ax[1], "XTick", [])
-    plt.ylabel("Bunch number")
-
-    # Frequency graph
-    ax[2].plot(analysed_data["bunch_f_scale"] * 1e-3, frequency_all_bunches)
-    plt.xlabel("Frequency (KHz)")
-    plt.xlim(
-        min(analysed_data["bunch_f_scale"]) * 1e-3,
-        max(analysed_data["bunch_f_scale"]) * 1e-3,
-    )
-    plt.ylim(0, max(frequency_all_bunches))
-    # Tune graph
-    ax[3].plot(analysed_data["bunch_tune_scale"], frequency_all_bunches)
-    ax[3].ylim([0, max(frequency_all_bunches)])
-    lims = ax[3].ylim
-    ax[3].plot(
-        [
-            requested_data["tunes"]["x_tune"]["tune"],
-            requested_data["tunes"]["x_tune"]["tune"],
-        ],
-        [0, lims[1]],
-        ":r",
-        "LineWidth",
-        2,
-        "DisplayName",
-        "Horizontal tune",
-    )
-    ax[3].plot(
-        [
-            requested_data["tunes"]["y_tune"]["tune"],
-            requested_data["tunes"]["y_tune"]["tune"],
-        ],
-        [0, lims[1]],
-        ":c",
-        "LineWidth",
-        2,
-        "DisplayName",
-        "Vertical tune",
-    )
-    ax[3].plot(
-        [
-            requested_data["tunes"]["s_tune"]["tune"],
-            requested_data["tunes"]["s_tune"]["tune"],
-        ],
-        [0, lims[1]],
-        ":g",
-        "LineWidth",
-        2,
-        "DisplayName",
-        "Longitudinal tune",
-    )
-    ax[3].plot(
-        [
-            -requested_data["tunes"]["x_tune"]["tune"],
-            -requested_data["tunes"]["x_tune"]["tune"],
-        ],
-        [0, lims[1]],
-        ":r",
-        "LineWidth",
-        2,
-        "DisplayName",
-        "Horizontal tune",
-        "HandleVisibility",
-        "off",
-    )
-    ax[3].plot(
-        [
-            -requested_data["tunes"]["y_tune"]["tune"],
-            -requested_data["tunes"]["y_tune"]["tune"],
-        ],
-        [0, lims[1]],
-        ":c",
-        "LineWidth",
-        2,
-        "DisplayName",
-        "Vertical tune",
-        "HandleVisibility",
-        "off",
-    )
-    ax[3].plot(
-        [
-            -requested_data["tunes"]["s_tune"]["tune"],
-            -requested_data["tunes"]["s_tune"]["tune"],
-        ],
-        [0, lims[1]],
-        ":g",
-        "LineWidth",
-        2,
-        "DisplayName",
-        "Longitudinal tune",
-        "HandleVisibility",
-        "off",
-    )
-    plt.xlabel("Tune")
+    axs = fig.subplots(2, 2)
+    plot_2d_data(ax=axs[0], plot_data=plot_spectrum)
+    plot_1d_data(ax=axs[1], plot_data=plot_spectrum_bunches)
+    plot_1d_data(ax=axs[2], plot_data=plot_spectrum_f)
+    plot_1d_data(ax=axs[3], plot_data=plot_spectrum_tune)
 
 
 def plotting_bunch_motion(data, selected_bunches, selected_turns):
@@ -971,84 +857,39 @@ def plotting_bunch_motion_spectra(data):
     plt.title(["Longitudinal motion (bucket ", (bucket_of_peak_z), ")"])
 
 
-def add_original_values(mbf_ax, data):
-    extents_y = []  # get(gca, 'YLim') #FIXME
-    if "original_setting" in data:
-        if mbf_ax.lower() == "s" and "original_settingQ" in data:
-            plt.plot(
-                [data["original_setting"], data["original_setting"]],
-                extents_y,
-                "r:",
-                "DisplayName",
-                "Original setting(I)",
-                "LineWidth",
-                2,
-            )
-            plt.plot(
-                [data["original_settingQ"], data["original_settingQ"]],
-                extents_y,
-                "c:",
-                "DisplayName",
-                "Original setting(Q)",
-                "LineWidth",
-                2,
-            )
-        else:
-            plt.plot(
-                [data["original_setting"], data["original_setting"]],
-                extents_y,
-                "r:",
-                "DisplayName",
-                "Original setting",
-                "LineWidth",
-                2,
-            )
-
-
 def plotting_frontend_gain_scan(data):
     graph_name = data["base_name"].replace("_", " ")
+    instructions = """The excited bunch signal should be as high as possible
+        while maximising the signal differences"""
+
+    plot_frontend_gain = {}
+    plot_frontend_gain["title"] = instructions
+    plot_frontend_gain["xlabel"] = "gain"
+    plot_frontend_gain["ylabel"] = "Signal"
+    plot_frontend_gain["xlim"] = [data["gain"][0], data["gain"][-1]]
+    plot_frontend_gain["xdata"] = [data["gain"]]
+    plot_frontend_gain["ydata"] = [data["adc_mean"]]
+    plot_frontend_gain["data_name"] = ["ADC mean"]
+    plot_frontend_gain["xdata"].append(data["gain"])
+    plot_frontend_gain["ydata"].append(data["adc_max"])
+    plot_frontend_gain["data_name"].append("ADC max")
+    plot_frontend_gain["xdata"].append(data["gain"])
+    plot_frontend_gain["ydata"].append(data["adc_min"])
+    plot_frontend_gain["data_name"].append("ADC min")
+    plot_frontend_gain["v_markers"] = [data["original_setting"]]
     # plotting
-    fig, _1 = plt.subplot_mosaic(
-        [["upper left", "upper right"], ["lower left", "lower right"]],
-        figsize=(5.5, 3.5),
-        layout="constrained",
-    )
-    instructions = (
-        "The excited bunch signal should be as high as possible "
-        "while maximising the signal differences"
-    )
-    fig.supplt.title(
+    fig = plt.figure()
+    fig.supplot(
         f"BBBFE {graph_name} axis on {data['time'].strftime('%a %d %b %Y, %I:%M%p')}"
     )
-    fig.subplt.title(instructions, "FontAngle", "italic", "FontSize", 10)
-    fig.xlabel("phase (degrees)")
-    plt.semilogy(data["gain"], data["adc_mean"], "DisplayName", "ADC mean")
-    plt.semilogy(data["gain"], data["adc_max"], "DisplayName", "ADC max")
-    plt.semilogy(data["gain"], data["adc_min"], "DisplayName", "ADC min")
-    if "original_setting" in data:
-        extents_y = []  # get(gca, "YLim") #FIXME
-        plt.plot(
-            [data["original_setting"], data["original_setting"]],
-            extents_y,
-            "r:",
-            "DisplayName",
-            "Original setting",
-            "LineWidth",
-            2,
-        )
-
-    fig.ylabel("Signal")
+    axs = fig.subplots(1, 1, sharex=True, sharey=False)
+    plot_1d_data(ax=axs[0], plot_data=data, y_type="log")
 
 
 def plotting_frontend_system_phase_scan(data):
     temp = re.findall("[]*_([xys])_axis$", data["base_name"])
     mbf_ax = temp[0]
     graph_name = data["base_name"].replace("_", " ")
-    fig, _1 = plt.subplot_mosaic(
-        [["upper left", "upper right"], ["lower left", "lower right"]],
-        figsize=(5.5, 3.5),
-        layout="constrained",
-    )
 
     if mbf_ax == "s":
         instructions = (
@@ -1058,6 +899,68 @@ def plotting_frontend_system_phase_scan(data):
         instructions = "The excited bunch signal should be as high as possible "
         "while maximising the signal differences."
 
+    plot_frontend_phase = {}
+    plot_frontend_phase["title"] = instructions
+    plot_frontend_phase["xlabel"] = "phase (degrees)"
+    plot_frontend_phase["ylabel"] = "Signal"
+    plot_frontend_phase["xlim"] = [data["phase"][0], data["phase"][-1]]
+    plot_frontend_phase["xdata"] = [data["phase"]]
+    plot_frontend_phase["ydata"] = [data["main"]]
+    plot_frontend_phase["data_name"] = ["Excited bunch"]
+    plot_frontend_phase["xdata"].append(data["phase"])
+    plot_frontend_phase["ydata"].append(data["side1"])
+    plot_frontend_phase["data_name"].append("Preceeding bunch")
+    plot_frontend_phase["xdata"].append(data["phase"])
+    plot_frontend_phase["ydata"].append(data["side2"])
+    plot_frontend_phase["data_name"].append("Following bunch")
+    plot_frontend_phase["v_markers"] = [data["original_setting"]]
+
+    plot_frontend_phase_difference = {}
+    plot_frontend_phase_difference["title"] = instructions
+    plot_frontend_phase_difference["xlabel"] = "phase (degrees)"
+    plot_frontend_phase_difference["ylabel"] = "Signal differences"
+    plot_frontend_phase_difference["xlim"] = [data["phase"][0], data["phase"][-1]]
+    plot_frontend_phase_difference["xdata"] = [data["phase"]]
+    plot_frontend_phase_difference["ydata"] = [data["main"] - data["side1"]]
+    plot_frontend_phase_difference["data_name"] = ["Excited bunch - Preceeding bunch"]
+    plot_frontend_phase_difference["xdata"].append(data["phase"])
+    plot_frontend_phase_difference["ydata"].append(data["main"] - data["side2"])
+    plot_frontend_phase_difference["data_name"].append(
+        "Excited bunch - Following bunch"
+    )
+    plot_frontend_phase_difference["v_markers"] = [data["original_setting"]]
+
+    plot_frontend_phase_adc = {}
+    plot_frontend_phase_adc["title"] = instructions
+    plot_frontend_phase_adc["xlabel"] = "phase (degrees)"
+    plot_frontend_phase_adc["ylabel"] = "ADC Amplitude"
+    plot_frontend_phase_adc["xlim"] = [data["phase"][0], data["phase"][-1]]
+    plot_frontend_phase_adc["xdata"] = [data["phase"]]
+    plot_frontend_phase_adc["ydata"] = [data["adc_min"]]
+    plot_frontend_phase_adc["data_name"] = ["ADC min"]
+    plot_frontend_phase_adc["xdata"].append(data["phase"])
+    plot_frontend_phase_adc["ydata"].append(data["adc_max"])
+    plot_frontend_phase_adc["data_name"].append("ADC max")
+    plot_frontend_phase_adc["xdata"].append(data["phase"])
+    plot_frontend_phase_adc["ydata"].append(data["adc_mean"])
+    plot_frontend_phase_adc["data_name"].append("ADC mean")
+    plot_frontend_phase_adc["v_markers"] = [data["original_setting"]]
+
+    if mbf_ax.lower() == "s":
+        plot_frontend_phase_adc_phase = {}
+        plot_frontend_phase_adc_phase["title"] = instructions
+        plot_frontend_phase_adc_phase["xlabel"] = "phase (degrees)"
+        plot_frontend_phase_adc_phase["ylabel"] = "ADC Amplitude"
+        plot_frontend_phase_adc_phase["xlim"] = [data["phase"][0], data["phase"][-1]]
+        plot_frontend_phase_adc_phase["xdata"] = [data["phase"]]
+        plot_frontend_phase_adc_phase["ydata"] = [data["adc_phase"]]
+        plot_frontend_phase_adc_phase["data_name"] = ["ADC phase"]
+        plot_frontend_phase_adc_phase["v_markers"] = [
+            data["original_setting"],
+            data["original_settingQ"],
+        ]
+
+    fig = plt.figure(constrained_layout=True)
     fig.supplt.title(
         [
             "BBBFE ",
@@ -1066,113 +969,90 @@ def plotting_frontend_system_phase_scan(data):
             data["time"].strftime("%a %d %b %Y, %I:%M%p"),
         ]
     )
-    fig.subplt.title(instructions, "FontAngle", "italic", "FontSize", 10)
-    plt.xlabel("phase (degrees)")
-
-    plt.semilogy(data["phase"], data["main"], "DisplayName", "Excited bunch")
-    plt.semilogy(data["phase"], data["side1"], "DisplayName", "Preceeding bunch")
-    plt.semilogy(data["phase"], data["side2"], "DisplayName", "Following bunch")
-    add_original_values(mbf_ax, data)
-    plt.legend("Location", "Best")
-    plt.ylabel("Signal")
-
-    plt.semilogy(
-        data["phase"],
-        data["main"] - data["side1"],
-        "DisplayName",
-        "Excited bunch - Preceeding bunch",
-    )
-    plt.semilogy(
-        data["phase"],
-        data["main"] - data["side2"],
-        "DisplayName",
-        "Excited bunch - Following bunch",
-    )
-    add_original_values(mbf_ax, data)
-    plt.legend("Location", "Best")
-    plt.ylabel("Signal differences")
-
-    plt.semilogy(data["phase"], data["adc_min"], "DisplayName", "Min")
-    plt.semilogy(data["phase"], data["adc_max"], "DisplayName", "Max")
-    plt.semilogy(data["phase"], data["adc_mean"], "DisplayName", "Mean")
-    add_original_values(mbf_ax, data)
-    plt.legend("Location", "Best")
-    plt.ylabel("ADC Amplitude")
-
     if mbf_ax.lower() == "s":
-        plt.semilogy(data["phase"], data["adc_phase"], "DisplayName", "ADC phase")
-        add_original_values(mbf_ax, data)
-        plt.legend("Location", "Best")
-        plt.ylabel("ADC phase")
+        axs = fig.subplots(4, 1, sharex=True, sharey=False)
+    else:
+        axs = fig.subplots(3, 1, sharex=True, sharey=False)
+
+    plot_1d_data(ax=axs[0], plot_data=plot_frontend_phase, y_type="log")
+    plot_1d_data(ax=axs[1], plot_data=plot_frontend_phase_difference, y_type="log")
+    plot_1d_data(ax=axs[2], plot_data=plot_frontend_phase_adc, y_type="log")
+    if mbf_ax.lower() == "s":
+        plot_1d_data(ax=axs[3], plot_data=plot_frontend_phase_adc_phase, y_type="log")
 
 
 def plotting_doris_target_phase_scan(data):
-    # plotting
-    fig, _1 = plt.subplot_mosaic(
-        [["upper left", "upper right"], ["lower left", "lower right"]],
-        figsize=(5.5, 3.5),
-        layout="constrained",
-    )
 
-    plt.semilogy(data["phase"], data["main_x"], "DisplayName", "Excited bunch")
-    plt.semilogy(data["phase"], data["side1_x"], "DisplayName", "Preceeding bunch")
-    plt.semilogy(data["phase"], data["side2_x"], "DisplayName", "Following bunch")
-    extents_y = []  # get(gca, 'YLim') #FIXME
-    if "original_setting" in data:
-        plt.plot(
-            [data["original_setting"], data["original_setting"]],
-            extents_y,
-            "r:",
-            "DisplayName",
-            "Original setting",
-            "LineWidth",
-            2,
-        )
-
-    plt.legend("Location", "Best")
-    plt.xlabel("phase (degrees)")
-    plt.ylabel("Signal")
-    fig.plt.title(
+    plot_doris_target_phase = {}
+    plot_doris_target_phase["title"] = (
         f"DORIS target phase sweep on {data['time'].strftime('%a %d %b %Y, %I:%M%p')}"
     )
+    plot_doris_target_phase["xlabel"] = "phase (degrees)"
+    plot_doris_target_phase["ylabel"] = "Signal"
+    plot_doris_target_phase["xlim"] = [data["phase"][0], data["phase"][-1]]
+    plot_doris_target_phase["xdata"] = [data["phase"]]
+    plot_doris_target_phase["ydata"] = [data["main_x"]]
+    plot_doris_target_phase["data_name"] = ["Excited bunch"]
+    plot_doris_target_phase["xdata"].append(data["phase"])
+    plot_doris_target_phase["ydata"].append(data["side1_x"])
+    plot_doris_target_phase["data_name"].append("Preceeding bunch")
+    plot_doris_target_phase["xdata"].append(data["phase"])
+    plot_doris_target_phase["ydata"].append(data["side2_x"])
+    plot_doris_target_phase["data_name"].append("Following bunch")
+    plot_doris_target_phase["v_markers"] = [data["original_setting"]]
+
+    fig = plt.figure(constrained_layout=True)
+    axs = fig.subplots(1, 1)
+    plot_1d_data(ax=axs[0], plot_data=plot_doris_target_phase, y_type="log")
 
 
-def plotting_pll_phase_scan(fll_phase_scan):
+def plotting_pll_phase_scan(data) -> None:
     """Plots the results of a FLL phase scan on the
-    multi binch feedback system
+    multi bunch feedback system
 
       Args:
-          fll_phase_scan(struct): data captured during the phase scan['']
+          data(struct): data captured during the phase scan.
 
-      Returns:
-          f1(plt.figure handle):
-
-    Example: f1 = fll_phase_scan_plotting(fll_phase_scan)
+    Example: pll_phase_scan_plotting(data)
     """
-    [_1, mi] = max(abs(fll_phase_scan["mag"]))
-    peak = fll_phase_scan["phase"][mi]
-    f1 = plt.figure("Position", [50, 100, 1024, 768])
-    plt.subplt.plot(1, 3, 1)
-    plt.plot(fll_phase_scan["phase"], fll_phase_scan["mag"], "*")
-    plt.plot(
-        [peak, peak], [min(fll_phase_scan["mag"]), max(fll_phase_scan["mag"])], ":r"
-    )
-    plt.xlabel("target phase")
-    plt.ylabel("PLL detected magnitude")
-    plt.subplt.plot(1, 3, 2)
-    plt.plot(fll_phase_scan["phase"], fll_phase_scan["f"], "*")
-    plt.xlabel("target phase")
-    plt.ylabel("PLL detected frequency")
-    f1.title(
+    mi = np.argmax(abs(data["mag"]))
+    peak = data["phase"][mi]
+
+    plot_pll_phase = {}
+    plot_pll_phase["xlabel"] = "target phase"
+    plot_pll_phase["ylabel"] = "PLL detected magnitude"
+    plot_pll_phase["xlim"] = [data["phase"][0], data["phase"][-1]]
+    plot_pll_phase["xdata"] = [data["phase"]]
+    plot_pll_phase["ydata"] = [data["mag"]]
+    plot_pll_phase["data_name"] = [""]
+    plot_pll_phase["v_markers"] = [peak]
+
+    plot_pll_phase_f = {}
+    plot_pll_phase_f["title"] = (
         "Phase scan of frequency locked loop"
-        f"RF frequency = {fll_phase_scan['RF']}"
-        f"Current = {fll_phase_scan['current']}"
+        f"RF frequency = {data['RF']}"
+        f"Current = {data['current']}"
     )
-    plt.subplt.plot(1, 3, 3)
-    plt.plot(fll_phase_scan["iq"], "*")
-    plt.xlabel("i")
-    plt.ylabel("q")
-    return f1
+    plot_pll_phase_f["xlabel"] = "target phase"
+    plot_pll_phase_f["ylabel"] = "PLL detected frequency"
+    plot_pll_phase_f["xlim"] = [data["phase"][0], data["phase"][-1]]
+    plot_pll_phase_f["xdata"] = [data["phase"]]
+    plot_pll_phase_f["ydata"] = [data["f"]]
+    plot_pll_phase_f["data_name"] = [""]
+
+    plot_pll_iq = {}
+    plot_pll_iq["xlabel"] = "I"
+    plot_pll_iq["ylabel"] = "Q"
+    plot_pll_iq["xlim"] = [data["i"][0], data["i"][-1]]
+    plot_pll_iq["xdata"] = [data["i"]]
+    plot_pll_iq["ydata"] = [data["q"]]
+    plot_pll_iq["data_name"] = [""]
+
+    fig = plt.figure(constrained_layout=True)
+    axs = fig.subplots(1, 3)
+    plot_1d_data(ax=axs[0], plot_data=plot_pll_phase)
+    plot_1d_data(ax=axs[1], plot_data=plot_pll_phase_f)
+    plot_1d_data(ax=axs[2], plot_data=plot_pll_iq)
 
 
 def plotting_pll_phase_scan_multi(
@@ -1275,14 +1155,25 @@ def plotting_pll_phase_scan_multi(
     plt.savefig(f"{filename}.png")
 
 
-def plot_pll_data(pll_data):
-    plt.figure(1)
-    plt.plot(pll_data["maxwf"][1, 1, :], "r", "DisplayName", "max")
-    plt.plot(pll_data["minwf"][1, 1, :], "g", "DisplayName", "min")
-    plt.plot(pll_data["meanwf"][1, 1, :], "b", "DisplayName", "mean")
-    plt.title(["PLL I value = ", (pll_data["i_values"](1, 1, 1))])
-    plt.ylabel("Tune offset from setpoint")
-    plt.xlabel(["samples (spacing 4096 * ", (pll_data["dwell"]), ")"])
+def plot_pll_data(data):
+    plot_pll = {}
+    plot_pll["title"] = f"PLL I value = {data['i_values'][0, 0, 0]}"
+    plot_pll["xlabel"] = f"samples (spacing 4096 * ({data['dwell']})"
+    plot_pll["ylabel"] = "Tune offset from setpoint"
+    plot_pll["xlim"] = [data["i"][0], data["i"][-1]]
+    plot_pll["xdata"] = [range(len(data["maxwf"]))]
+    plot_pll["ydata"] = [data["maxwf"]]
+    plot_pll["data_name"] = ["max"]
+    plot_pll["xdata"].append(range(len(data["minwf"])))
+    plot_pll["ydata"].append(data["minwf"])
+    plot_pll["data_name"].append("min")
+    plot_pll["xdata"].append(range(len(data["meanwf"])))
+    plot_pll["ydata"].append(data["meanwf"])
+    plot_pll["data_name"].append("mean")
+
+    fig = plt.figure(constrained_layout=True)
+    axs = fig.subplots(1, 1)
+    plot_1d_data(ax=axs[0], plot_data=plot_pll)
 
 
 def plotting_tunescan_over_modes(tunescan):
@@ -1377,49 +1268,72 @@ def plotting_frontend_clock_phase_scan(data: dict):
     temp = re.findall("[]*_([xys])_axis$", data["base_name"])
     mbf_ax = temp[0]
     graph_name = data["base_name"].replace("_", " ")
-    # plotting
-    fig, _1 = plt.subplot_mosaic(
-        [["upper left", "upper right"], ["lower left", "lower right"]],
-        figsize=(5.5, 3.5),
-        layout="constrained",
-    )
-
     instructions = (
         "The excited bunch signal should be as high as possible "
         "while maximising the signal differences."
     )
+    plot_pll = {}
+    plot_pll["title"] = instructions
+    plot_pll["xlabel"] = "phase (degrees)"
+    plot_pll["ylabel"] = "Signal"
+    plot_pll["xlim"] = [data["phase"][0], data["phase"][-1]]
+    plot_pll["xdata"] = [data["phase"]]
+    plot_pll["ydata"] = [data["main"]]
+    plot_pll["data_name"] = ["Excited bunch"]
+    plot_pll["xdata"].append(data["phase"])
+    plot_pll["ydata"].append(data["side1"])
+    plot_pll["data_name"].append("Preceeding bunch")
+    plot_pll["xdata"].append(data["phase"])
+    plot_pll["ydata"].append(data["side2"])
+    plot_pll["data_name"].append("Following bunch")
+    plot_pll["v_markers"] = [data["original_setting"]]
+
+    plot_pll_difference = {}
+    plot_pll_difference["title"] = instructions
+    plot_pll_difference["xlabel"] = "phase (degrees)"
+    plot_pll_difference["ylabel"] = "Signal"
+    plot_pll_difference["xlim"] = [data["phase"][0], data["phase"][-1]]
+    plot_pll_difference["xdata"] = [data["phase"]]
+    plot_pll_difference["ydata"] = [data["main"] - data["side1"]]
+    plot_pll_difference["data_name"] = ["Excited bunch - Preceeding bunch"]
+    plot_pll_difference["xdata"].append(data["phase"])
+    plot_pll_difference["ydata"].append(data["main"] - data["side2"])
+    plot_pll_difference["data_name"].append("Excited bunch - Following bunch")
+    plot_pll_difference["v_markers"] = [data["original_setting"]]
+
+    plot_pll_adc_amp = {}
+    plot_pll_adc_amp["title"] = "ADC amplitude"
+    plot_pll_adc_amp["xlabel"] = "phase (degrees)"
+    plot_pll_adc_amp["ylabel"] = "Signal"
+    plot_pll_adc_amp["xlim"] = [data["phase"][0], data["phase"][-1]]
+    plot_pll_adc_amp["xdata"] = [data["phase"]]
+    plot_pll_adc_amp["ydata"] = [data["adc_mean"]]
+    plot_pll_adc_amp["data_name"] = ["ADC amplitude"]
+    plot_pll_adc_amp["v_markers"] = [data["original_setting"]]
+
+    if mbf_ax.lower() == "s":
+        plot_pll_adc_phase = {}
+        plot_pll_adc_phase["title"] = "ADC phase"
+        plot_pll_adc_phase["xlabel"] = "phase (degrees)"
+        plot_pll_adc_phase["ylabel"] = "Signal"
+        plot_pll_adc_phase["xlim"] = [data["phase"][0], data["phase"][-1]]
+        plot_pll_adc_phase["xdata"] = [data["phase"]]
+        plot_pll_adc_phase["ydata"] = [data["adc_phase"]]
+        plot_pll_adc_phase["data_name"] = ["ADC phase"]
+        plot_pll_adc_phase["v_markers"] = [data["original_setting"]]
+
+    fig = plt.figure(constrained_layout=True)
     fig.supplot.title(
         f"BBBFE '{graph_name} axis on {data['time'].strftime('%a %d %b %Y, %I:%M%p')}"
     )
-    fig.subplot.title(instructions, "FontAngle", "italic", "FontSize", 10)
-    plt.xlabel("phase (degrees)")
-    plt.semilogy(data["phase"], data["main"], "DisplayName", "Excited bunch")
-    plt.semilogy(data["phase"], data["side1"], "DisplayName", "Preceeding bunch")
-    plt.semilogy(data["phase"], data["side2"], "DisplayName", "Following bunch")
-    add_original_values(mbf_ax, data)
-    plt.legend("Location", "Best")
-    plt.ylabel("Signal")
-    plt.semilogy(
-        data["phase"],
-        data["main"] - data["side1"],
-        "DisplayName",
-        "Excited bunch - Preceeding bunch",
-    )
-    plt.semilogy(
-        data["phase"],
-        data["main"] - data["side2"],
-        "DisplayName",
-        "Excited bunch - Following bunch",
-    )
-    add_original_values(mbf_ax, data)
-    plt.legend("Location", "Best")
-    plt.ylabel("Signal differences")
-    plt.semilogy(data["phase"], data["adc_mean"], "DisplayName", "ADC amplitude")
-    add_original_values(mbf_ax, data)
-    plt.legend("Location", "Best")
-    plt.ylabel("ADC amplitude")
-    if mbf_ax == "s":
-        plt.semilogy(data["phase"], data["adc_phase"], "DisplayName", "ADC phase")
-        add_original_values(mbf_ax, data)
-        plt.legend("Location", "Best")
-        plt.ylabel("ADC phase")
+    if mbf_ax.lower() == "s":
+        axs = fig.subplots(4, 1)
+    else:
+        axs = fig.subplots(3, 1)
+
+    plot_1d_data(ax=axs[0], plot_data=plot_pll)
+    plot_1d_data(ax=axs[1], plot_data=plot_pll_difference, y_type="log")
+    plot_1d_data(ax=axs[2], plot_data=plot_pll_adc_amp, y_type="log")
+
+    if mbf_ax.lower() == "s":
+        plot_1d_data(ax=axs[3], plot_data=plot_pll_adc_phase, y_type="log")
